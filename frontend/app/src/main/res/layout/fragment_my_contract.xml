@@ -366,6 +366,15 @@
                     android:layout_marginTop="16dp"
                     android:text="@string/rc_contract_renew" />
 
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnDownloadContractPdf"
+                    style="@style/RoomCare.Button.Secondary"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/rc_download_contract"
+                    app:icon="@drawable/ic_description" />
+
                 <TextView
                     android:id="@+id/renewalStatus"
                     android:layout_width="match_parent"

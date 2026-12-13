@@ -111,6 +111,7 @@ class RoomFormFragment : Fragment() {
                 RoomStatus.OCCUPIED -> getString(R.string.status_occupied)
                 RoomStatus.EXPIRING_SOON -> getString(R.string.status_expiring_soon)
                 RoomStatus.NEEDS_ATTENTION -> getString(R.string.status_needs_attention)
+                RoomStatus.MAINTENANCE -> getString(R.string.status_maintenance)
             }
         }
 

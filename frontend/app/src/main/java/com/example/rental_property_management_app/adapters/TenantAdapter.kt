@@ -51,7 +51,7 @@ class TenantAdapter(
                 }
                 
                 // Identity number (masked)
-                tvIdentity.text = "CMND: ${tenant.identityNumber}"
+                tvIdentity.text = "CMND/CCCD: ${tenant.identityNumber?.takeIf { it.isNotBlank() } ?: "Chưa bổ sung"}"
                 
                 // Email (if available)
                 if (!tenant.email.isNullOrEmpty()) {

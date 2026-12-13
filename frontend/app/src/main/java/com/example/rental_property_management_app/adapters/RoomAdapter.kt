@@ -71,7 +71,7 @@ class RoomAdapter(
                 tvHealthScore.text = "Health Score: ${room.healthScore}/100"
                 val (hsFg, hsBg) = when {
                     room.healthScore >= 80 -> R.color.health_good to R.drawable.rc_badge_success
-                    room.healthScore >= 50 -> R.color.health_warning to R.drawable.rc_badge_warning
+                    room.healthScore >= 60 -> R.color.health_warning to R.drawable.rc_badge_warning
                     else -> R.color.health_risk to R.drawable.rc_icon_box_danger
                 }
                 tvHealthScore.setTextColor(ContextCompat.getColor(root.context, hsFg))

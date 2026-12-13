@@ -8,7 +8,10 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
+import android.widget.EditText
+import android.widget.LinearLayout
 import androidx.appcompat.app.AlertDialog
+import androidx.core.view.isVisible
 import androidx.core.widget.addTextChangedListener
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -17,9 +20,11 @@ import androidx.navigation.fragment.findNavController
 import com.example.rental_property_management_app.R
 import com.example.rental_property_management_app.adapters.DebtAdapter
 import com.example.rental_property_management_app.databinding.FragmentDebtBinding
+import com.example.rental_property_management_app.models.DebtSummaryResponse
 import com.example.rental_property_management_app.models.RoomResponse
 import com.example.rental_property_management_app.models.RoomTenantDebtResponse
 import com.example.rental_property_management_app.utils.CurrencyUtils
+import com.example.rental_property_management_app.utils.PdfExportUtils
 import com.example.rental_property_management_app.utils.Resource
 import com.example.rental_property_management_app.viewmodels.DebtViewModel
 import com.google.android.material.snackbar.Snackbar
@@ -36,6 +41,7 @@ class DebtFragment : Fragment() {
 
     private val viewModel: DebtViewModel by viewModels()
     private lateinit var adapter: DebtAdapter
+    private var currentDebtItems: List<RoomTenantDebtResponse> = emptyList()
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -62,13 +68,17 @@ class DebtFragment : Fragment() {
         binding.toolbar.setNavigationOnClickListener {
             findNavController().navigateUp()
         }
+        binding.btnExportReport.setOnClickListener {
+            viewModel.exportDebtReport()
+        }
     }
 
     private fun setupRecyclerView() {
         adapter = DebtAdapter(
             onViewInvoiceClick = { debtItem -> openInvoicePickerOrDetail(debtItem) },
             onViewHistoryClick = { debtItem -> showDebtHistory(debtItem) },
-            onContactClick = { debtItem -> showContactOptions(debtItem) }
+            onContactClick = { debtItem -> showContactOptions(debtItem) },
+            onRemindClick = { debtItem -> showSingleRemindDialog(debtItem) }
         )
         binding.rvDebts.adapter = adapter
     }
@@ -96,6 +106,10 @@ class DebtFragment : Fragment() {
             viewModel.loadDebts(overdueLevel = level)
         }
 
+        binding.btnBulkRemind.setOnClickListener {
+            showBulkRemindDialog()
+        }
+
         binding.swipeRefresh.setOnRefreshListener {
             viewModel.loadDebts()
         }
@@ -121,26 +135,15 @@ class DebtFragment : Fragment() {
                         hideAllStates()
                         val summary = resource.data
                         if (summary != null) {
-                            binding.tvTotalDebtAmount.text = CurrencyUtils.formatVND(summary.totalDebtAmount)
-                            binding.tvOverdueCount.text = "${summary.totalOverdueInvoices} hóa đơn quá hạn"
-                            binding.tvRoomsWithDebt.text = "${summary.roomsWithDebtCount} phòng đang còn nợ"
-
-                            if (summary.items.isEmpty()) {
-                                binding.tvEmpty.visibility = View.VISIBLE
-                                binding.rvDebts.visibility = View.GONE
-                            } else {
-                                binding.tvEmpty.visibility = View.GONE
-                                binding.rvDebts.visibility = View.VISIBLE
-                                adapter.submitList(summary.items)
-                            }
+                            bindSummary(summary)
                         }
                     }
                     is Resource.Error -> {
                         binding.swipeRefresh.isRefreshing = false
                         hideAllStates()
                         binding.layoutError.visibility = View.VISIBLE
+                        binding.scrollContent.visibility = View.GONE
                         binding.tvError.text = resource.message ?: getString(R.string.error_loading)
-                        binding.rvDebts.visibility = View.GONE
                     }
                 }
             }
@@ -165,6 +168,174 @@ class DebtFragment : Fragment() {
                 }
             }
         }
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewModel.remindState.collectLatest { resource ->
+                resource ?: return@collectLatest
+                when (resource) {
+                    is Resource.Loading -> {
+                        binding.btnBulkRemind.isEnabled = false
+                    }
+                    is Resource.Success -> {
+                        binding.btnBulkRemind.isEnabled = true
+                        val data = resource.data
+                        val msg = data?.message
+                            ?: "Đã gửi nhắc nợ đến ${data?.notifiedCount ?: 0} khách thuê"
+                        Snackbar.make(binding.root, msg, Snackbar.LENGTH_LONG).show()
+                        viewModel.resetRemindState()
+                    }
+                    is Resource.Error -> {
+                        binding.btnBulkRemind.isEnabled = true
+                        Snackbar.make(binding.root, resource.message ?: "Gửi nhắc nợ thất bại", Snackbar.LENGTH_LONG).show()
+                        viewModel.resetRemindState()
+                    }
+                }
+            }
+        }
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewModel.exportState.collectLatest { resource ->
+                resource ?: return@collectLatest
+                when (resource) {
+                    is Resource.Loading -> {
+                        binding.btnExportReport.isEnabled = false
+                    }
+                    is Resource.Success -> {
+                        binding.btnExportReport.isEnabled = true
+                        val export = resource.data
+                        if (export != null) {
+                            try {
+                                PdfExportUtils.exportCsvAndShare(
+                                    context = requireContext(),
+                                    fileName = export.filename,
+                                    csvContent = export.csvContent,
+                                    chooserTitle = "Chia sẻ báo cáo công nợ CSV"
+                                )
+                                Snackbar.make(
+                                    binding.root,
+                                    getString(R.string.rc_export_success, export.filename),
+                                    Snackbar.LENGTH_LONG
+                                ).show()
+                            } catch (e: Exception) {
+                                Snackbar.make(
+                                    binding.root,
+                                    "Không thể xuất tệp CSV: ${e.message}",
+                                    Snackbar.LENGTH_LONG
+                                ).show()
+                            }
+                        }
+                        viewModel.resetExportState()
+                    }
+                    is Resource.Error -> {
+                        binding.btnExportReport.isEnabled = true
+                        Snackbar.make(binding.root, resource.message ?: "Không xuất được báo cáo công nợ", Snackbar.LENGTH_LONG).show()
+                        viewModel.resetExportState()
+                    }
+                }
+            }
+        }
+    }
+
+    private fun bindSummary(summary: DebtSummaryResponse) {
+        currentDebtItems = summary.items
+        binding.apply {
+            tvTotalDebtAmount.text = CurrencyUtils.formatVND(summary.totalDebtAmount)
+            tvOverdueCount.text = "${summary.totalOverdueInvoices} hóa đơn quá hạn"
+            tvRoomsWithDebt.text = "${summary.roomsWithDebtCount} phòng đang còn nợ"
+
+            tvOverdueDebtAmount.text = CurrencyUtils.formatVND(summary.overdueDebtAmount)
+            tvOverdueTenantCount.text = "${summary.overdueTenantCount} khách quá hạn"
+            tvCurrentMonthDebtAmount.text = CurrencyUtils.formatVND(summary.currentMonthDebtAmount)
+            tvCurrentMonthTenantCount.text = "${summary.currentMonthTenantCount} khách kỳ này"
+            tvCollectedThisMonthAmount.text = CurrencyUtils.formatVND(summary.collectedThisMonthAmount)
+            tvCollectionRatePercent.text = String.format(Locale.US, "%.1f%%", summary.collectionRatePercent)
+
+            if (summary.items.isEmpty()) {
+                tvEmpty.visibility = View.VISIBLE
+                rvDebts.visibility = View.GONE
+                cardBulkRemind.isVisible = false
+            } else {
+                tvEmpty.visibility = View.GONE
+                rvDebts.visibility = View.VISIBLE
+                adapter.submitList(summary.items)
+                val remindableCount = summary.items.count { it.tenantId != null }
+                cardBulkRemind.isVisible = remindableCount > 0
+                tvBulkRemindSubtitle.text = "Có $remindableCount khách thuê có thể nhận thông báo nhắc nợ"
+            }
+        }
+    }
+
+    private fun showSingleRemindDialog(item: RoomTenantDebtResponse) {
+        val tenantId = item.tenantId
+        if (tenantId == null) {
+            Snackbar.make(binding.root, "Phòng chưa gắn người thuê có tài khoản", Snackbar.LENGTH_SHORT).show()
+            return
+        }
+        val input = EditText(requireContext()).apply {
+            setText(
+                "Phòng ${item.roomCode ?: ""} còn dư nợ ${CurrencyUtils.formatVND(item.totalDebt)}. " +
+                    "Vui lòng kiểm tra và thanh toán đúng hạn."
+            )
+            minLines = 3
+            setPadding(40, 24, 40, 24)
+        }
+        AlertDialog.Builder(requireContext())
+            .setTitle("Gửi nhắc nợ - ${item.tenantName ?: "Khách thuê"}")
+            .setMessage("Hệ thống sẽ gửi thông báo trực tiếp tới tài khoản RoomCare của người thuê.")
+            .setView(input)
+            .setPositiveButton("Gửi nhắc nợ") { _, _ ->
+                viewModel.sendDebtReminders(
+                    tenantIds = listOf(tenantId),
+                    customMessage = input.text?.toString()?.trim()?.ifEmpty { null }
+                )
+            }
+            .setNegativeButton(getString(R.string.cancel), null)
+            .show()
+    }
+
+    private fun showBulkRemindDialog() {
+        val debtors = currentDebtItems.filter { it.tenantId != null }
+        if (debtors.isEmpty()) {
+            Snackbar.make(binding.root, "Không có người thuê nào để gửi nhắc nợ", Snackbar.LENGTH_SHORT).show()
+            return
+        }
+        val labels = debtors.map {
+            "P.${it.roomCode ?: "-"} · ${it.tenantName ?: ""} (${CurrencyUtils.formatVND(it.totalDebt)})"
+        }.toTypedArray()
+        val checked = BooleanArray(debtors.size) { true }
+        val customNote = EditText(requireContext()).apply {
+            hint = "Lời nhắn kèm theo (tùy chọn)"
+            minLines = 2
+        }
+
+        val footerLayout = LinearLayout(requireContext()).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(48, 12, 48, 8)
+            addView(customNote)
+        }
+
+        AlertDialog.Builder(requireContext())
+            .setTitle("Chọn khách thuê nhận nhắc nợ")
+            .setMultiChoiceItems(labels, checked) { _, which, isChecked ->
+                checked[which] = isChecked
+            }
+            .setView(footerLayout)
+            .setPositiveButton("Gửi nhắc nợ") { _, _ ->
+                val selectedIds = debtors.indices
+                    .filter { checked[it] }
+                    .mapNotNull { debtors[it].tenantId }
+                    .distinct()
+                if (selectedIds.isEmpty()) {
+                    Snackbar.make(binding.root, "Vui lòng chọn ít nhất 1 khách thuê", Snackbar.LENGTH_SHORT).show()
+                    return@setPositiveButton
+                }
+                viewModel.sendDebtReminders(
+                    tenantIds = selectedIds,
+                    customMessage = customNote.text?.toString()?.trim()?.ifEmpty { null }
+                )
+            }
+            .setNegativeButton(getString(R.string.cancel), null)
+            .show()
     }
 
     private fun setupRoomSpinner(rooms: List<RoomResponse>) {
@@ -290,15 +461,13 @@ class DebtFragment : Fragment() {
 
     private fun showLoading() {
         binding.progressBar.visibility = View.VISIBLE
-        binding.rvDebts.visibility = View.GONE
-        binding.tvEmpty.visibility = View.GONE
         binding.layoutError.visibility = View.GONE
     }
 
     private fun hideAllStates() {
         binding.progressBar.visibility = View.GONE
-        binding.tvEmpty.visibility = View.GONE
         binding.layoutError.visibility = View.GONE
+        binding.scrollContent.visibility = View.VISIBLE
     }
 
     override fun onDestroyView() {

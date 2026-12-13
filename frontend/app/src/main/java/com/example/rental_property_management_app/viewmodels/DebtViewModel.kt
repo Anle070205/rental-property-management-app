@@ -2,7 +2,9 @@ package com.example.rental_property_management_app.viewmodels
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.rental_property_management_app.models.DebtExportResponse
 import com.example.rental_property_management_app.models.DebtSummaryResponse
+import com.example.rental_property_management_app.models.RemindDebtResponse
 import com.example.rental_property_management_app.models.RoomResponse
 import com.example.rental_property_management_app.models.RoomTenantDebtResponse
 import com.example.rental_property_management_app.repositories.DebtRepository
@@ -23,6 +25,12 @@ class DebtViewModel : ViewModel() {
 
     private val _tenantDebtDetailState = MutableStateFlow<Resource<RoomTenantDebtResponse>?>(null)
     val tenantDebtDetailState: StateFlow<Resource<RoomTenantDebtResponse>?> = _tenantDebtDetailState.asStateFlow()
+
+    private val _remindState = MutableStateFlow<Resource<RemindDebtResponse>?>(null)
+    val remindState: StateFlow<Resource<RemindDebtResponse>?> = _remindState.asStateFlow()
+
+    private val _exportState = MutableStateFlow<Resource<DebtExportResponse>?>(null)
+    val exportState: StateFlow<Resource<DebtExportResponse>?> = _exportState.asStateFlow()
 
     private val _roomsState = MutableStateFlow<List<RoomResponse>>(emptyList())
     val roomsState: StateFlow<List<RoomResponse>> = _roomsState.asStateFlow()
@@ -70,7 +78,34 @@ class DebtViewModel : ViewModel() {
         }
     }
 
+    fun sendDebtReminders(tenantIds: List<Long>? = null, customMessage: String? = null) {
+        viewModelScope.launch {
+            _remindState.value = Resource.Loading()
+            _remindState.value = debtRepository.remindDebts(tenantIds, customMessage)
+        }
+    }
+
+    fun exportDebtReport() {
+        viewModelScope.launch {
+            _exportState.value = Resource.Loading()
+            _exportState.value = debtRepository.exportDebts(
+                roomId = currentRoomId,
+                month = currentMonth,
+                overdueLevel = currentOverdueLevel,
+                keyword = currentKeyword?.ifBlank { null }
+            )
+        }
+    }
+
     fun resetTenantDebtDetailState() {
         _tenantDebtDetailState.value = null
+    }
+
+    fun resetRemindState() {
+        _remindState.value = null
+    }
+
+    fun resetExportState() {
+        _exportState.value = null
     }
 }

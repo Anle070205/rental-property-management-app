@@ -124,9 +124,14 @@ class GuestStayDetailFragment : Fragment(R.layout.fragment_guest_stay_detail) {
         val lines = buildList {
             add("• Phòng lưu trú: ${item.roomCode ?: "N/A"}${item.propertyName?.let { " ($it)" } ?: ""}")
             item.tenantName?.let { add("• Người thuê khai báo: $it") }
-            add("• Số CCCD (che bớt): ${item.maskedIdentityNumber}${if (item.qrVerified) " (Đã quét QR)" else ""}")
+            val verifyBadge = buildList {
+                if (item.chipVerified) add("Đã xác thực chip NFC")
+                if (item.qrVerified) add("Đã quét QR")
+            }.takeIf { it.isNotEmpty() }?.joinToString(", ")?.let { " ($it)" } ?: ""
+            add("• Số CCCD (che bớt): ${item.maskedIdentityNumber}$verifyBadge")
             item.guestDateOfBirth?.let { add("• Ngày sinh: $it") }
             item.guestGender?.let { add("• Giới tính: $it") }
+            item.guestAddress?.takeIf { it.isNotBlank() }?.let { add("• Địa chỉ thường trú: $it") }
             item.guestPhone?.let { add("• Liên hệ: $it") }
             add("• Quan hệ: ${guestStayRelationshipLabel(item.relationship)}")
             add("• Bắt đầu: ${item.stayStartAt.replace("T", " ").take(16)}")

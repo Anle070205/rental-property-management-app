@@ -17,6 +17,7 @@ import com.example.rental_property_management_app.models.Incident
 import com.example.rental_property_management_app.models.IncidentStatus
 import com.example.rental_property_management_app.models.UpdateIncidentStatusRequest
 import com.example.rental_property_management_app.utils.DateUtils
+import com.example.rental_property_management_app.utils.ImageLoader
 import com.example.rental_property_management_app.utils.Resource
 import com.example.rental_property_management_app.viewmodels.IncidentViewModel
 import kotlinx.coroutines.launch
@@ -92,6 +93,7 @@ class IncidentDetailFragment : Fragment(R.layout.fragment_incident_detail) {
         binding.priority.text = resources.getStringArray(R.array.rc_incident_priorities)[incident.priority.ordinal]
         binding.created.text = getString(R.string.rc_incident_created, date(incident.createdAt))
         binding.updated.text = getString(R.string.rc_incident_updated, date(incident.updatedAt))
+        ImageLoader.load(binding.ivIncidentPhoto, incident.imageUrl, hideOnFailure = true)
         binding.image.isVisible = !incident.imageUrl.isNullOrBlank()
         binding.image.text = incident.imageUrl
         binding.response.text = incident.landlordResponse ?: getString(R.string.rc_no_landlord_response)

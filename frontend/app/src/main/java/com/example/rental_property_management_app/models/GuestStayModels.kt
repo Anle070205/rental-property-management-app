@@ -18,12 +18,16 @@ data class GuestStayResponse(
     val note: String? = null,
     val consentConfirmed: Boolean = false,
     val qrVerified: Boolean = false,
+    val chipVerified: Boolean = false,
     val status: String,
     val landlordNote: String? = null,
     val retentionUntil: String? = null,
     val createdAt: String? = null,
     val updatedAt: String? = null,
-    val legalDisclaimer: String? = null
+    val legalDisclaimer: String? = null,
+    val frontImageUrl: String? = null,
+    val backImageUrl: String? = null,
+    val guestAddress: String? = null
 )
 
 data class CreateGuestStayRequest(
@@ -37,7 +41,11 @@ data class CreateGuestStayRequest(
     val stayEndAt: String,
     val note: String? = null,
     val consentConfirmed: Boolean,
-    val qrVerified: Boolean
+    val qrVerified: Boolean,
+    val frontImageUrl: String? = null,
+    val backImageUrl: String? = null,
+    val chipVerified: Boolean = false,
+    val guestAddress: String? = null
 )
 
 data class UpdateGuestStayStatusRequest(

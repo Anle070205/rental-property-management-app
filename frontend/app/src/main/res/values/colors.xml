@@ -18,6 +18,10 @@
     <color name="rc_tint_soft">#E7F3F0</color>
     <color name="rc_canvas">#F6F8F7</color>
     <color name="rc_line">#DDE5E2</color>
+    <color name="rc_line_soft">#E3EAE7</color>
+    <color name="rc_camera_bg">#243A36</color>
+    <color name="rc_camera_frame">#304B45</color>
+    <color name="rc_camera_hint">#78D5C6</color>
     <color name="rc_ink">#17201E</color>
     <color name="rc_muted">#66736F</color>
     <color name="rc_danger">#C44747</color>
@@ -58,6 +62,8 @@
     <color name="status_expiring_soon_bg">#FFF0D8</color>
     <color name="status_needs_attention">#C44747</color>
     <color name="status_needs_attention_bg">#FBE8E7</color>
+    <color name="status_maintenance">#B76B16</color>
+    <color name="status_maintenance_bg">#FFF0D8</color>
 
     <!-- Finance, Invoice & Health Score Colors -->
     <color name="invoice_draft">#66736F</color>

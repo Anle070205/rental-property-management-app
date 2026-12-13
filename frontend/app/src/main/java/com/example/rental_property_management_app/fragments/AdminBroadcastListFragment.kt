@@ -94,6 +94,11 @@ class AdminBroadcastListFragment : Fragment() {
         reload()
     }
 
+    override fun onResume() {
+        super.onResume()
+        reload()
+    }
+
     private fun reload() {
         val kw = binding.etSearch.text?.toString()?.trim()?.takeIf { it.isNotEmpty() }
         viewModel.loadBroadcasts(kw)

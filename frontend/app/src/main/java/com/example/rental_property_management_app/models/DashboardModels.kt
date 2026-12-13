@@ -59,11 +59,17 @@ data class LandlordDashboardResponse(
     @SerializedName("vacantRooms")
     val vacantRooms: Int,
 
+    @SerializedName("maintenanceRooms")
+    val maintenanceRooms: Int = 0,
+
     @SerializedName("expiringSoonRooms")
     val expiringSoonRooms: Int,
 
     @SerializedName("issueRooms")
     val issueRooms: Int,
+
+    @SerializedName("occupancyRate")
+    val occupancyRate: Double = 0.0,
 
     @SerializedName("totalRevenue")
     val totalRevenue: BigDecimal,
@@ -74,11 +80,20 @@ data class LandlordDashboardResponse(
     @SerializedName("uncollectedAmount")
     val uncollectedAmount: BigDecimal,
 
+    @SerializedName("totalDebt")
+    val totalDebt: BigDecimal = BigDecimal.ZERO,
+
     @SerializedName("collectionRate")
     val collectionRate: Double,
 
     @SerializedName("averageHealthScore")
     val averageHealthScore: Int,
+
+    @SerializedName("overdueInvoiceCount")
+    val overdueInvoiceCount: Int = 0,
+
+    @SerializedName("lowHealthScoreRooms")
+    val lowHealthScoreRooms: Int = 0,
 
     @SerializedName("pendingBookingCount")
     val pendingBookingCount: Int = 0,

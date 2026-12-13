@@ -122,6 +122,7 @@ class RoomListFragment : Fragment() {
                 R.id.chipOccupied -> RoomStatus.OCCUPIED
                 R.id.chipExpiring -> RoomStatus.EXPIRING_SOON
                 R.id.chipAttention -> RoomStatus.NEEDS_ATTENTION
+                R.id.chipMaintenance -> RoomStatus.MAINTENANCE
                 else -> null
             }
             applyFilters()

@@ -40,6 +40,12 @@ interface ApiService {
     @GET("api/tenant/dashboard")
     suspend fun tenantDashboard(): Response<ApiResponse<TenantDashboard>>
 
+    @GET("api/tenant/debts")
+    suspend fun tenantDebts(): Response<ApiResponse<TenantDebtResponse>>
+
+    @GET("api/tenant/utilities")
+    suspend fun tenantUtilities(): Response<ApiResponse<List<UtilityRecordResponse>>>
+
     // ============================================
     // TENANT MARKETPLACE & BOOKING APIs
     // ============================================
@@ -497,18 +503,33 @@ interface ApiService {
         @Path("tenantId") tenantId: Long
     ): Response<ApiResponse<RoomTenantDebtResponse>>
 
+    @POST("api/landlord/debts/remind")
+    suspend fun remindDebts(
+        @Body request: RemindDebtRequest
+    ): Response<ApiResponse<RemindDebtResponse>>
+
+    @GET("api/landlord/debts/export")
+    suspend fun exportDebts(
+        @Query("roomId") roomId: Long? = null,
+        @Query("month") month: String? = null,
+        @Query("overdueLevel") overdueLevel: String? = null,
+        @Query("keyword") keyword: String? = null
+    ): Response<ApiResponse<DebtExportResponse>>
+
     // ============================================
     // PHASE 4 - HEALTH SCORE APIs (GĐ4.5)
     // ============================================
     @GET("api/landlord/health-scores")
     suspend fun getHealthScores(
         @Query("ratingLevel") ratingLevel: String? = null,
-        @Query("propertyId") propertyId: Long? = null
+        @Query("propertyId") propertyId: Long? = null,
+        @Query("month") month: String? = null
     ): Response<ApiResponse<HealthScoreOverviewResponse>>
 
     @GET("api/landlord/rooms/{id}/health-score")
     suspend fun getRoomHealthScore(
-        @Path("id") roomId: Long
+        @Path("id") roomId: Long,
+        @Query("month") month: String? = null
     ): Response<ApiResponse<RoomHealthScoreResponse>>
 
     // ============================================

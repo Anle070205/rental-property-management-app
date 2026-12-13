@@ -13,6 +13,7 @@ import com.example.rental_property_management_app.models.MyContract
 import com.example.rental_property_management_app.utils.Constants
 import com.example.rental_property_management_app.utils.CurrencyUtils
 import com.example.rental_property_management_app.utils.DateUtils
+import com.example.rental_property_management_app.utils.PdfExportUtils
 import com.example.rental_property_management_app.utils.Resource
 import com.example.rental_property_management_app.viewmodels.MyContractViewModel
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -23,6 +24,7 @@ class MyContractFragment : Fragment(R.layout.fragment_my_contract) {
     private var _binding: FragmentMyContractBinding? = null
     private val binding get() = requireNotNull(_binding)
     private val viewModel: MyContractViewModel by viewModels()
+    private var currentContract: MyContract? = null
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         _binding = FragmentMyContractBinding.bind(view)
@@ -52,6 +54,7 @@ class MyContractFragment : Fragment(R.layout.fragment_my_contract) {
     }
 
     private fun display(contract: MyContract) {
+        currentContract = contract
         binding.sample.isVisible = Constants.USE_MOCK_TENANT_DATA
         val status = when (contract.status) {
             "DRAFT" -> "Bản nháp"
@@ -112,6 +115,7 @@ class MyContractFragment : Fragment(R.layout.fragment_my_contract) {
         }
 
         binding.terms.text = contract.terms
+        binding.btnDownloadContractPdf.setOnClickListener { exportContractPdf(contract) }
         binding.renew.isVisible = contract.status == "ACTIVE" && contract.id != null
         binding.renew.setOnClickListener {
             val id = contract.id ?: return@setOnClickListener
@@ -119,6 +123,46 @@ class MyContractFragment : Fragment(R.layout.fragment_my_contract) {
                 .setNegativeButton(R.string.cancel, null)
                 .setPositiveButton(R.string.rc_contract_renew) { _, _ -> viewModel.requestRenewal(id) }
                 .show()
+        }
+    }
+
+    private fun exportContractPdf(contract: MyContract) {
+        val lines = buildList {
+            contract.contractCode?.let { add("Mã hợp đồng: $it") }
+            add("Trạng thái: ${binding.contractStatus.text}")
+            contract.roomCode?.let { rc ->
+                add("Phòng: $rc${contract.propertyName?.let { " - $it" }.orEmpty()}")
+            }
+            contract.propertyAddress?.takeIf { it.isNotBlank() }?.let { add("Địa chỉ: $it") }
+            contract.landlordName?.let { add("Chủ nhà trọ: $it (${contract.landlordPhone.orEmpty()})") }
+            add("Ngày bắt đầu: ${date(contract.startDate)}")
+            add("Ngày kết thúc: ${date(contract.endDate)}")
+            add("Giá thuê hàng tháng: ${contract.rentPrice?.let(CurrencyUtils::formatVND).orEmpty()}")
+            add("Tiền cọc: ${contract.deposit?.let(CurrencyUtils::formatVND).orEmpty()}")
+            binding.tvContractRates.text?.toString()?.takeIf { it.isNotBlank() }?.let {
+                add("Đơn giá dịch vụ:")
+                addAll(it.lines())
+            }
+            if (contract.roommates.isNotEmpty()) {
+                add("Người ở cùng:")
+                contract.roommates.forEach { rm -> add("• ${rm.fullName} (${rm.relationship.orEmpty()})") }
+            }
+            add("Điều khoản hợp đồng:")
+            add(contract.terms.orEmpty())
+        }
+        try {
+            val code = contract.contractCode ?: "hop_dong_${contract.id ?: 0}"
+            PdfExportUtils.exportTextDocumentPdf(
+                context = requireContext(),
+                fileName = "RoomCare_HopDong_$code.pdf",
+                title = "HỢP ĐỒNG THUÊ PHÒNG TRỌ ROOMCARE",
+                subtitle = "Mã hợp đồng: $code",
+                lines = lines,
+                chooserTitle = "Chia sẻ / Tải xuống hợp đồng PDF"
+            )
+            Snackbar.make(binding.root, getString(R.string.rc_export_success, "RoomCare_HopDong_$code.pdf"), Snackbar.LENGTH_LONG).show()
+        } catch (e: Exception) {
+            Snackbar.make(binding.root, "Không thể tạo file PDF: ${e.message}", Snackbar.LENGTH_LONG).show()
         }
     }
 

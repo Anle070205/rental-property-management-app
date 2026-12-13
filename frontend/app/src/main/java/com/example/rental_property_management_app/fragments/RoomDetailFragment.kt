@@ -14,8 +14,12 @@ import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import com.example.rental_property_management_app.R
 import com.example.rental_property_management_app.databinding.FragmentRoomDetailBinding
+import android.content.res.ColorStateList
+import androidx.core.content.ContextCompat
 import com.example.rental_property_management_app.models.RoomResponse
+import com.example.rental_property_management_app.models.RoomStatus
 import com.example.rental_property_management_app.utils.CurrencyUtils
+import com.example.rental_property_management_app.utils.ImageLoader
 import com.example.rental_property_management_app.viewmodels.RoomViewModel
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -65,18 +69,22 @@ class RoomDetailFragment : Fragment() {
 
         binding.btnHealthScore.setOnClickListener {
             val bundle = Bundle().apply { putLong("roomId", args.roomId) }
-            findNavController().navigate(R.id.healthScoreFragment, bundle)
+            findNavController().navigate(R.id.roomHealthScoreDetailFragment, bundle)
+        }
+
+        binding.btnQuickCreateContract.setOnClickListener {
+            findNavController().navigate(
+                R.id.contractListFragment,
+                bundleOf("roomId" to args.roomId, "autoOpenCreate" to true)
+            )
+        }
+
+        binding.btnQuickAssignTenant.setOnClickListener {
+            openAddTenantScreen()
         }
 
         binding.btnAddTenant.setOnClickListener {
-            findNavController().navigate(
-                R.id.tenantFormFragment,
-                bundleOf(
-                    "propertyId" to (currentRoom?.propertyId ?: 0L),
-                    "roomId" to args.roomId,
-                    "roomCode" to (currentRoom?.roomCode ?: "")
-                )
-            )
+            openAddTenantScreen()
         }
 
         binding.btnManageRoommates.setOnClickListener {
@@ -98,6 +106,17 @@ class RoomDetailFragment : Fragment() {
         binding.btnBack.setOnClickListener {
             findNavController().navigateUp()
         }
+    }
+
+    private fun openAddTenantScreen() {
+        findNavController().navigate(
+            R.id.tenantFormFragment,
+            bundleOf(
+                "propertyId" to (currentRoom?.propertyId ?: 0L),
+                "roomId" to args.roomId,
+                "roomCode" to (currentRoom?.roomCode ?: "")
+            )
+        )
     }
     
     private fun observeRoomDetail() {
@@ -125,11 +144,22 @@ class RoomDetailFragment : Fragment() {
     private fun displayRoomDetail(room: RoomResponse) {
         currentRoom = room
         binding.apply {
+            ImageLoader.load(ivRoomPhoto, room.imageUrl, hideOnFailure = true)
+            llVacantQuickActions.isVisible = room.status == RoomStatus.VACANT
+
             tvRoomCode.text = room.roomCode
             tvFloor.text = "Tầng ${room.floor}"
             tvArea.text = "${room.area} m²"
             tvRentPrice.text = CurrencyUtils.formatVND(room.rentPrice.toLong())
             tvHealthScoreBadge.text = "Health Score: ${room.healthScore}/100"
+            val (hsFg, hsBg) = when {
+                room.healthScore >= 80 -> R.color.health_good to R.color.health_good_bg
+                room.healthScore >= 60 -> R.color.health_warning to R.color.health_warning_bg
+                else -> R.color.health_risk to R.color.health_risk_bg
+            }
+            tvHealthScoreBadge.setTextColor(ContextCompat.getColor(requireContext(), hsFg))
+            tvHealthScoreBadge.backgroundTintList =
+                ColorStateList.valueOf(ContextCompat.getColor(requireContext(), hsBg))
             tvDeposit.text = "Cọc: ${CurrencyUtils.formatVND(room.deposit.toLong())}"
             tvCapacity.text = "Đang ở: ${room.currentOccupants}/${room.capacity} người"
             tvStatus.text = room.status.getDisplayName()

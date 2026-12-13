@@ -48,6 +48,7 @@ class TenantMarketplaceRoomAdapter(
                     RoomStatus.OCCUPIED -> R.color.rc_brand to R.drawable.rc_badge
                     RoomStatus.EXPIRING_SOON -> R.color.warning to R.drawable.rc_badge_warning
                     RoomStatus.NEEDS_ATTENTION -> R.color.rc_danger to R.drawable.rc_icon_box_danger
+                    RoomStatus.MAINTENANCE -> R.color.status_maintenance to R.drawable.rc_badge_warning
                 }
                 tvStatus.setTextColor(ContextCompat.getColor(ctx, statusFg))
                 tvStatus.setBackgroundResource(statusBg)

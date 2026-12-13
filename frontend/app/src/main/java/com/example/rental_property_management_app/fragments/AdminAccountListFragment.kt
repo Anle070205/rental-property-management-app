@@ -71,6 +71,7 @@ class AdminAccountListFragment : Fragment() {
         binding.etSearch.setOnEditorActionListener { _, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_SEARCH) {
                 currentPage = 0
+                updateFilterLabel()
                 reload()
                 true
             } else false
@@ -93,6 +94,11 @@ class AdminAccountListFragment : Fragment() {
         reload()
     }
 
+    override fun onResume() {
+        super.onResume()
+        reload()
+    }
+
     private fun reload() {
         val kw = binding.etSearch.text?.toString()?.trim()?.takeIf { it.isNotEmpty() }
         viewModel.loadAccounts(selectedRole, selectedActive, kw, currentPage)
@@ -111,6 +117,44 @@ class AdminAccountListFragment : Fragment() {
             null -> "Tất cả"
         }
         binding.btnFilterPill.text = "Vai trò: $roleText · Trạng thái: $statusText (Nhấn để lọc)"
+
+        val chipGroup = binding.chipGroupActiveFilters
+        chipGroup.removeAllViews()
+        val kw = binding.etSearch.text?.toString()?.trim()?.takeIf { it.isNotEmpty() }
+        if (selectedRole != null) {
+            chipGroup.addView(createFilterChip("Vai trò: $roleText") {
+                selectedRole = null
+                currentPage = 0
+                updateFilterLabel()
+                reload()
+            })
+        }
+        if (selectedActive != null) {
+            chipGroup.addView(createFilterChip("Trạng thái: $statusText") {
+                selectedActive = null
+                currentPage = 0
+                updateFilterLabel()
+                reload()
+            })
+        }
+        if (kw != null) {
+            chipGroup.addView(createFilterChip("Từ khóa: $kw") {
+                binding.etSearch.setText("")
+                currentPage = 0
+                updateFilterLabel()
+                reload()
+            })
+        }
+        binding.hsvActiveFilters.isVisible = chipGroup.childCount > 0
+    }
+
+    private fun createFilterChip(label: String, onClear: () -> Unit): com.google.android.material.chip.Chip {
+        return com.google.android.material.chip.Chip(requireContext()).apply {
+            text = label
+            isCloseIconVisible = true
+            setOnCloseIconClickListener { onClear() }
+            setOnClickListener { onClear() }
+        }
     }
 
     private fun showFilterDialog() {

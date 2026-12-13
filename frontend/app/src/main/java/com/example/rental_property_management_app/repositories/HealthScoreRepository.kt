@@ -11,13 +11,14 @@ class HealthScoreRepository {
 
     suspend fun getHealthScores(
         ratingLevel: String? = null,
-        propertyId: Long? = null
+        propertyId: Long? = null,
+        month: String? = null
     ): Resource<HealthScoreOverviewResponse> = ApiResultHandler.execute {
-        apiService.getHealthScores(ratingLevel, propertyId)
+        apiService.getHealthScores(ratingLevel, propertyId, month)
     }
 
-    suspend fun getRoomHealthScore(roomId: Long): Resource<RoomHealthScoreResponse> =
+    suspend fun getRoomHealthScore(roomId: Long, month: String? = null): Resource<RoomHealthScoreResponse> =
         ApiResultHandler.execute {
-            apiService.getRoomHealthScore(roomId)
+            apiService.getRoomHealthScore(roomId, month)
         }
 }

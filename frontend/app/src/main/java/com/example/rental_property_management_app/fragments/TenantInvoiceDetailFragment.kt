@@ -20,6 +20,7 @@ import com.example.rental_property_management_app.models.TenantInvoiceStatus
 import com.example.rental_property_management_app.utils.Constants
 import com.example.rental_property_management_app.utils.CurrencyUtils
 import com.example.rental_property_management_app.utils.DateUtils
+import com.example.rental_property_management_app.utils.PdfExportUtils
 import com.example.rental_property_management_app.utils.Resource
 import com.example.rental_property_management_app.viewmodels.TenantInvoiceViewModel
 import com.google.android.material.snackbar.Snackbar
@@ -76,18 +77,31 @@ class TenantInvoiceDetailFragment : Fragment(R.layout.fragment_tenant_invoice_de
     private fun display(invoice: TenantInvoice) {
         binding.sample.isVisible = Constants.USE_MOCK_TENANT_DATA
         val hasRemaining = invoice.remainingAmount.signum() > 0 && invoice.status != TenantInvoiceStatus.PAID
+        val isPaid = invoice.status == TenantInvoiceStatus.PAID
         binding.payment.isVisible = hasRemaining
         binding.btnSubmitPaymentProof.isVisible = hasRemaining
+        binding.btnDownloadReceiptPdf.isVisible = isPaid
         binding.payment.setOnClickListener {
             findNavController().navigate(R.id.qrPaymentFragment, bundleOf("invoiceId" to invoice.id))
         }
         binding.btnSubmitPaymentProof.setOnClickListener {
             showSubmitProofDialog(invoice)
         }
+        binding.btnDownloadReceiptPdf.setOnClickListener {
+            exportReceiptPdf(invoice)
+        }
 
         binding.code.text = invoice.invoiceCode
         binding.month.text = getString(R.string.rc_invoice_month, invoice.billingMonth)
         binding.status.text = resources.getStringArray(R.array.rc_invoice_status)[invoice.status.ordinal]
+        val (statusFg, statusBg) = when (invoice.status) {
+            TenantInvoiceStatus.PAID -> R.color.success to R.drawable.rc_badge_success
+            TenantInvoiceStatus.OVERDUE -> R.color.rc_danger to R.drawable.rc_badge_danger
+            TenantInvoiceStatus.PARTIALLY_PAID -> R.color.warning to R.drawable.rc_badge_warning
+            TenantInvoiceStatus.UNPAID -> R.color.rc_brand to R.drawable.rc_badge
+        }
+        binding.status.setTextColor(ContextCompat.getColor(requireContext(), statusFg))
+        binding.status.setBackgroundResource(statusBg)
 
         val metaParts = listOfNotNull(
             invoice.roomCode?.let { rc ->
@@ -223,6 +237,43 @@ class TenantInvoiceDetailFragment : Fragment(R.layout.fragment_tenant_invoice_de
             }
         }
         dialog.show()
+    }
+
+    private fun exportReceiptPdf(invoice: TenantInvoice) {
+        val lines = buildList {
+            add("Mã hóa đơn: ${invoice.invoiceCode}")
+            add("Kỳ thanh toán: ${invoice.billingMonth}")
+            invoice.roomCode?.let { add("Phòng: $it${invoice.propertyName?.let { p -> " - $p" }.orEmpty()}") }
+            invoice.tenantName?.let { add("Người thuê: $it") }
+            add("Trạng thái: Đã thanh toán")
+            add("Tiền phòng: ${CurrencyUtils.formatVND(invoice.roomRent)}")
+            add("Tiền điện: ${CurrencyUtils.formatVND(invoice.electricityAmount)}")
+            add("Tiền nước: ${CurrencyUtils.formatVND(invoice.waterAmount)}")
+            add("Internet & Dịch vụ: ${CurrencyUtils.formatVND(invoice.internetAmount + invoice.serviceAmount)}")
+            add("Nợ kỳ trước: ${CurrencyUtils.formatVND(invoice.previousDebt)}")
+            add("Tổng cộng: ${CurrencyUtils.formatVND(invoice.totalAmount)}")
+            add("Đã thanh toán: ${CurrencyUtils.formatVND(invoice.paidAmount)}")
+            if (invoice.payments.isNotEmpty()) {
+                add("Chi tiết giao dịch:")
+                invoice.payments.forEach { p ->
+                    add("• ${p.paidAt?.take(16)?.replace('T', ' ').orEmpty()} - ${CurrencyUtils.formatVND(p.amount)} (${p.method})")
+                }
+            }
+        }
+        try {
+            val fileName = "RoomCare_BienLai_${invoice.invoiceCode}.pdf"
+            PdfExportUtils.exportTextDocumentPdf(
+                context = requireContext(),
+                fileName = fileName,
+                title = "BIÊN LAI THANH TOÁN ROOMCARE",
+                subtitle = "Hóa đơn ${invoice.invoiceCode} - Kỳ ${invoice.billingMonth}",
+                lines = lines,
+                chooserTitle = "Chia sẻ / Tải biên lai PDF"
+            )
+            Snackbar.make(binding.root, getString(R.string.rc_export_success, fileName), Snackbar.LENGTH_LONG).show()
+        } catch (e: Exception) {
+            Snackbar.make(binding.root, "Không thể tạo biên lai PDF: ${e.message}", Snackbar.LENGTH_LONG).show()
+        }
     }
 
     override fun onDestroyView() {

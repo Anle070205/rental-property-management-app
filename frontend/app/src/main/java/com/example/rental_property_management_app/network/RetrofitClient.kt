@@ -1,5 +1,6 @@
 package com.example.rental_property_management_app.network
 
+import android.os.Build
 import com.example.rental_property_management_app.RoomCareApplication
 import com.example.rental_property_management_app.utils.Constants
 import okhttp3.Interceptor
@@ -53,8 +54,20 @@ object RetrofitClient {
         .writeTimeout(Constants.WRITE_TIMEOUT, TimeUnit.SECONDS)
         .build()
     
+    private fun resolveBaseUrl(): String {
+        val isEmulator = Build.FINGERPRINT.startsWith("generic", ignoreCase = true) ||
+            Build.FINGERPRINT.contains("emulator", ignoreCase = true) ||
+            Build.MODEL.contains("Emulator", ignoreCase = true) ||
+            Build.MODEL.contains("Android SDK built for", ignoreCase = true) ||
+            Build.MANUFACTURER.contains("Genymotion", ignoreCase = true) ||
+            (Build.BRAND.startsWith("generic", ignoreCase = true) && Build.DEVICE.startsWith("generic", ignoreCase = true)) ||
+            Build.PRODUCT.contains("sdk_gphone", ignoreCase = true) ||
+            Build.PRODUCT.contains("emulator", ignoreCase = true)
+        return if (isEmulator) Constants.BASE_URL else "http://localhost:8080/"
+    }
+
     private val retrofit: Retrofit = Retrofit.Builder()
-        .baseUrl(Constants.BASE_URL)
+        .baseUrl(resolveBaseUrl())
         .client(okHttpClient)
         .addConverterFactory(GsonConverterFactory.create())
         .build()

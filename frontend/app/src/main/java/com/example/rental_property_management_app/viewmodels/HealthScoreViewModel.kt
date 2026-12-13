@@ -22,19 +22,24 @@ class HealthScoreViewModel : ViewModel() {
     val roomScoreState: StateFlow<Resource<RoomHealthScoreResponse>?> = _roomScoreState.asStateFlow()
 
     var currentRatingLevel: String? = null
+    var currentMonth: String? = null
 
-    fun loadHealthScores(ratingLevel: String? = currentRatingLevel) {
+    fun loadHealthScores(
+        ratingLevel: String? = currentRatingLevel,
+        month: String? = currentMonth
+    ) {
         currentRatingLevel = ratingLevel
+        currentMonth = month
         viewModelScope.launch {
             _overviewState.value = Resource.Loading()
-            _overviewState.value = repository.getHealthScores(ratingLevel = ratingLevel)
+            _overviewState.value = repository.getHealthScores(ratingLevel = ratingLevel, month = month)
         }
     }
 
-    fun loadRoomHealthScore(roomId: Long) {
+    fun loadRoomHealthScore(roomId: Long, month: String? = currentMonth) {
         viewModelScope.launch {
             _roomScoreState.value = Resource.Loading()
-            _roomScoreState.value = repository.getRoomHealthScore(roomId)
+            _roomScoreState.value = repository.getRoomHealthScore(roomId, month)
         }
     }
 

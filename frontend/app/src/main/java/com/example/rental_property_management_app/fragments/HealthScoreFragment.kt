@@ -1,10 +1,14 @@
 package com.example.rental_property_management_app.fragments
 
+import android.content.res.ColorStateList
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.LinearLayout
 import androidx.appcompat.app.AlertDialog
+import androidx.core.content.ContextCompat
+import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
@@ -12,12 +16,15 @@ import androidx.navigation.fragment.findNavController
 import com.example.rental_property_management_app.R
 import com.example.rental_property_management_app.adapters.HealthScoreAdapter
 import com.example.rental_property_management_app.databinding.FragmentHealthScoreBinding
+import com.example.rental_property_management_app.models.HealthScoreOverviewResponse
 import com.example.rental_property_management_app.models.RoomHealthScoreResponse
 import com.example.rental_property_management_app.utils.Resource
 import com.example.rental_property_management_app.viewmodels.HealthScoreViewModel
-import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Locale
 
 class HealthScoreFragment : Fragment() {
 
@@ -26,6 +33,9 @@ class HealthScoreFragment : Fragment() {
 
     private val viewModel: HealthScoreViewModel by viewModels()
     private lateinit var adapter: HealthScoreAdapter
+
+    private var sortAscending = true
+    private var lastOverview: HealthScoreOverviewResponse? = null
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -44,11 +54,16 @@ class HealthScoreFragment : Fragment() {
         setupListeners()
         observeStates()
 
+        updateMonthButtonLabel(viewModel.currentMonth)
         viewModel.loadHealthScores()
 
         val initialRoomId = arguments?.getLong("roomId", 0L) ?: 0L
         if (initialRoomId > 0L) {
-            viewModel.loadRoomHealthScore(initialRoomId)
+            arguments?.remove("roomId")
+            findNavController().navigate(
+                R.id.roomHealthScoreDetailFragment,
+                bundleOf("roomId" to initialRoomId, "month" to (viewModel.currentMonth ?: ""))
+            )
         }
     }
 
@@ -56,11 +71,33 @@ class HealthScoreFragment : Fragment() {
         binding.toolbar.setNavigationOnClickListener {
             findNavController().navigateUp()
         }
+        binding.btnMonthFilter.setOnClickListener {
+            showMonthPicker()
+        }
+        binding.btnFormulaInfo.setOnClickListener {
+            val formula = lastOverview?.formulaSummary
+                ?: "Thanh toán đúng hạn 40% • Tình trạng hợp đồng 25% • Điện nước 20% • Sự cố/Bảo trì 15%"
+            AlertDialog.Builder(requireContext())
+                .setTitle("Thang điểm Health Score (0–100)")
+                .setMessage(
+                    "$formula\n\n" +
+                        "Phân loại chuẩn RoomCare:\n" +
+                        "• 80–100: Tốt\n" +
+                        "• 60–79: Cần chú ý\n" +
+                        "• 0–59: Rủi ro cao\n\n" +
+                        "Điểm trung bình toàn nhà chỉ tính các phòng đang thuê (bỏ qua phòng trống và phòng bảo trì)."
+                )
+                .setPositiveButton("Đóng", null)
+                .show()
+        }
     }
 
     private fun setupRecyclerView() {
         adapter = HealthScoreAdapter { item ->
-            viewModel.loadRoomHealthScore(item.roomId)
+            findNavController().navigate(
+                R.id.roomHealthScoreDetailFragment,
+                bundleOf("roomId" to item.roomId, "month" to (viewModel.currentMonth ?: ""))
+            )
         }
         binding.rvHealthScores.adapter = adapter
     }
@@ -73,7 +110,13 @@ class HealthScoreFragment : Fragment() {
                 R.id.chipRisk -> "RISK"
                 else -> null
             }
-            viewModel.loadHealthScores(ratingLevel = rating)
+            viewModel.loadHealthScores(ratingLevel = rating, month = viewModel.currentMonth)
+        }
+
+        binding.tvSortOrder.setOnClickListener {
+            sortAscending = !sortAscending
+            binding.tvSortOrder.text = if (sortAscending) "Điểm thấp trước ↕" else "Điểm cao trước ↕"
+            lastOverview?.let { submitSortedRooms(it.roomScores) }
         }
 
         binding.swipeRefresh.setOnRefreshListener {
@@ -82,6 +125,37 @@ class HealthScoreFragment : Fragment() {
 
         binding.btnRetry.setOnClickListener {
             viewModel.loadHealthScores()
+        }
+    }
+
+    private fun showMonthPicker() {
+        val monthValues = mutableListOf<String?>(null)
+        val displayLabels = mutableListOf("Tháng hiện tại")
+        val cal = Calendar.getInstance()
+        val apiFmt = SimpleDateFormat("yyyy-MM", Locale.US)
+        val displayFmt = SimpleDateFormat("MM/yyyy", Locale.US)
+        for (i in 0 until 6) {
+            monthValues.add(apiFmt.format(cal.time))
+            displayLabels.add("Tháng ${displayFmt.format(cal.time)}")
+            cal.add(Calendar.MONTH, -1)
+        }
+
+        AlertDialog.Builder(requireContext())
+            .setTitle("Chọn kỳ đánh giá Health Score")
+            .setItems(displayLabels.toTypedArray()) { _, which ->
+                val chosenMonth = monthValues[which]
+                updateMonthButtonLabel(chosenMonth)
+                viewModel.loadHealthScores(month = chosenMonth)
+            }
+            .show()
+    }
+
+    private fun updateMonthButtonLabel(month: String?) {
+        binding.btnMonthFilter.text = if (month.isNullOrBlank()) {
+            "Tháng này ▾"
+        } else {
+            val parts = month.split("-")
+            if (parts.size == 2) "T${parts[1]}/${parts[0].takeLast(2)} ▾" else "$month ▾"
         }
     }
 
@@ -95,20 +169,9 @@ class HealthScoreFragment : Fragment() {
                         hideStates()
                         val overview = resource.data
                         if (overview != null) {
-                            binding.tvAvgScore.text = "${overview.averageScore}/100"
-                            binding.tvGoodCount.text = "Tốt: ${overview.goodRoomsCount} phòng"
-                            binding.tvWarningCount.text = "Theo dõi: ${overview.warningRoomsCount} phòng"
-                            binding.tvRiskCount.text = "Rủi ro: ${overview.riskRoomsCount} phòng"
-                            binding.tvFormulaNote.text = overview.formulaSummary ?: ""
-
-                            if (overview.roomScores.isEmpty()) {
-                                binding.tvEmpty.visibility = View.VISIBLE
-                                binding.rvHealthScores.visibility = View.GONE
-                            } else {
-                                binding.tvEmpty.visibility = View.GONE
-                                binding.rvHealthScores.visibility = View.VISIBLE
-                                adapter.submitList(overview.roomScores)
-                            }
+                            lastOverview = overview
+                            bindOverview(overview)
+                            submitSortedRooms(overview.roomScores)
                         }
                     }
                     is Resource.Error -> {
@@ -116,82 +179,94 @@ class HealthScoreFragment : Fragment() {
                         hideStates()
                         binding.layoutError.visibility = View.VISIBLE
                         binding.tvError.text = resource.message ?: getString(R.string.error_loading)
-                        binding.rvHealthScores.visibility = View.GONE
-                    }
-                }
-            }
-        }
-
-        viewLifecycleOwner.lifecycleScope.launch {
-            viewModel.roomScoreState.collectLatest { resource ->
-                resource ?: return@collectLatest
-                when (resource) {
-                    is Resource.Loading -> Unit
-                    is Resource.Success -> {
-                        resource.data?.let { showRoomHealthDetailDialog(it) }
-                        viewModel.resetRoomScoreState()
-                    }
-                    is Resource.Error -> {
-                        Snackbar.make(binding.root, resource.message ?: "Không tải được chi tiết phòng", Snackbar.LENGTH_SHORT).show()
-                        viewModel.resetRoomScoreState()
+                        binding.scrollContent.visibility = View.GONE
                     }
                 }
             }
         }
     }
 
-    private fun showRoomHealthDetailDialog(detail: RoomHealthScoreResponse) {
-        val message = buildString {
-            append("Điểm tổng: ${detail.totalScore}/100 (${detail.ratingLabel})\n")
-            val trendLabel = when (detail.trend) {
-                "UP" -> "Tăng (+${detail.scoreDelta})"
-                "DOWN" -> "Giảm (${detail.scoreDelta})"
-                else -> "Ổn định"
-            }
-            append("Xu hướng: $trendLabel\n\n")
-
-            append("CÁC YẾU TỐ ĐÁNH GIÁ:\n")
-            detail.factors.forEach { f ->
-                append("• ${f.factorName}: ${f.score}/${f.maxScore} (${f.weightPercent}%)\n  ${f.detail}\n")
-            }
-
-            if (detail.reasonsForDeduction.isNotEmpty()) {
-                append("\nLÝ DO ĐIỂM GIẢM:\n")
-                detail.reasonsForDeduction.forEach { r -> append("• $r\n") }
-            }
-
-            if (detail.recommendations.isNotEmpty()) {
-                append("\nGỢI Ý CẢI THIỆN:\n")
-                detail.recommendations.forEach { tip -> append("• $tip\n") }
-            }
-
-            if (!detail.formulaNote.isNullOrBlank()) {
-                append("\n(${detail.formulaNote})")
-            }
+    private fun bindOverview(overview: HealthScoreOverviewResponse) {
+        val ctx = requireContext()
+        val score = overview.averageScore.coerceIn(0, 100)
+        val (fgRes, bgRes, statusText) = when {
+            score >= 80 -> Triple(R.color.health_good, R.color.health_good_bg, "Tốt")
+            score >= 60 -> Triple(R.color.health_warning, R.color.health_warning_bg, "Cần chú ý")
+            else -> Triple(R.color.health_risk, R.color.health_risk_bg, "Rủi ro cao")
         }
+        val fgColor = ContextCompat.getColor(ctx, fgRes)
+        val bgColor = ContextCompat.getColor(ctx, bgRes)
 
-        AlertDialog.Builder(requireContext())
-            .setTitle("Health Score - Phòng ${detail.roomCode}")
-            .setMessage(message)
-            .setPositiveButton("Đóng", null)
-            .setNeutralButton("Xem phòng") { _, _ ->
-                val bundle = Bundle().apply { putLong("roomId", detail.roomId) }
-                findNavController().navigate(R.id.roomDetailFragment, bundle)
-            }
-            .show()
+        binding.apply {
+            tvAvgScore.text = "$score/100"
+            tvHeroStatusPill.text = statusText
+            tvHeroStatusPill.setTextColor(fgColor)
+            tvHeroStatusPill.backgroundTintList = ColorStateList.valueOf(bgColor)
+
+            progressAvgScore.progress = score
+            progressAvgScore.setIndicatorColor(fgColor)
+
+            tvOccupiedScopeNote.text =
+                "Chỉ tính ${overview.occupiedRoomsCount} phòng đang thuê (không tính ${overview.vacantRoomsCount} phòng trống & ${overview.maintenanceRoomsCount} bảo trì)"
+
+            tvStatTotal.text = "Tổng: ${overview.totalRooms}"
+            tvStatOccupied.text = "Thuê: ${overview.occupiedRoomsCount}"
+            tvStatVacant.text = "Trống: ${overview.vacantRoomsCount}"
+            tvStatMaintenance.text = "Bảo trì: ${overview.maintenanceRoomsCount}"
+
+            val goodCount = overview.goodRoomsCount.coerceAtLeast(0)
+            val warningCount = overview.warningRoomsCount.coerceAtLeast(0)
+            val riskCount = overview.riskRoomsCount.coerceAtLeast(0)
+            val sumWeights = goodCount + warningCount + riskCount
+
+            setSegmentWeight(barGood, if (sumWeights == 0) 1f else goodCount.toFloat())
+            setSegmentWeight(barWarning, if (sumWeights == 0) 1f else warningCount.toFloat())
+            setSegmentWeight(barRisk, if (sumWeights == 0) 1f else riskCount.toFloat())
+
+            tvGoodCount.text = "Tốt: $goodCount"
+            tvWarningCount.text = "Cần chú ý: $warningCount"
+            tvRiskCount.text = "Rủi ro cao: $riskCount"
+
+            chipGood.text = "Tốt ($goodCount)"
+            chipWarning.text = "Cần chú ý ($warningCount)"
+            chipRisk.text = "Rủi ro ($riskCount)"
+
+            tvFormulaNote.text = overview.formulaSummary.orEmpty()
+        }
+    }
+
+    private fun setSegmentWeight(view: View, weightValue: Float) {
+        val lp = view.layoutParams as LinearLayout.LayoutParams
+        lp.weight = weightValue
+        view.visibility = if (weightValue > 0f) View.VISIBLE else View.GONE
+        view.layoutParams = lp
+    }
+
+    private fun submitSortedRooms(rooms: List<RoomHealthScoreResponse>) {
+        val sorted = if (sortAscending) {
+            rooms.sortedBy { it.totalScore }
+        } else {
+            rooms.sortedByDescending { it.totalScore }
+        }
+        if (sorted.isEmpty()) {
+            binding.tvEmpty.visibility = View.VISIBLE
+            binding.rvHealthScores.visibility = View.GONE
+        } else {
+            binding.tvEmpty.visibility = View.GONE
+            binding.rvHealthScores.visibility = View.VISIBLE
+            adapter.submitList(sorted)
+        }
     }
 
     private fun showLoading() {
         binding.progressBar.visibility = View.VISIBLE
-        binding.rvHealthScores.visibility = View.GONE
-        binding.tvEmpty.visibility = View.GONE
         binding.layoutError.visibility = View.GONE
     }
 
     private fun hideStates() {
         binding.progressBar.visibility = View.GONE
-        binding.tvEmpty.visibility = View.GONE
         binding.layoutError.visibility = View.GONE
+        binding.scrollContent.visibility = View.VISIBLE
     }
 
     override fun onDestroyView() {
