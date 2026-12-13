@@ -83,6 +83,18 @@ public class GuestStay {
     @Column(name = "qr_verified", nullable = false)
     private Boolean qrVerified = false;
 
+    @Column(name = "chip_verified", nullable = false)
+    private Boolean chipVerified = false;
+
+    @Column(name = "front_image_url", length = 500)
+    private String frontImageUrl;
+
+    @Column(name = "back_image_url", length = 500)
+    private String backImageUrl;
+
+    @Column(name = "guest_address", length = 300)
+    private String guestAddress;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private Status status = Status.PENDING;

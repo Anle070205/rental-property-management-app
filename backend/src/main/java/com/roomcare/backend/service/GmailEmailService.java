@@ -29,6 +29,9 @@ public class GmailEmailService implements EmailService {
     private final String fromAddress;
     private final String fromName;
 
+    @org.springframework.beans.factory.annotation.Value("${roomcare.auth.dev-otp-fallback:false}")
+    private boolean devOtpFallback = false;
+
     public GmailEmailService(
             ObjectProvider<JavaMailSender> mailSenderProvider,
             @Value("${spring.mail.username:}") String mailUsername,
@@ -45,6 +48,13 @@ public class GmailEmailService implements EmailService {
 
     @Override
     public boolean isConfigured() {
+        boolean smtpReady = StringUtils.hasText(mailUsername)
+                && StringUtils.hasText(mailPassword)
+                && mailSenderProvider.getIfAvailable() != null;
+        return smtpReady || devOtpFallback;
+    }
+
+    private boolean isSmtpConfigured() {
         return StringUtils.hasText(mailUsername)
                 && StringUtils.hasText(mailPassword)
                 && mailSenderProvider.getIfAvailable() != null;
@@ -221,11 +231,15 @@ public class GmailEmailService implements EmailService {
                 Tuyệt đối không chia sẻ mã OTP cho bất kỳ ai.
                 """.formatted(headingText, resolvedName, introText, otpCode, expirationMinutes, linkLine);
 
+        if (!isSmtpConfigured() && devOtpFallback) {
+            log.warn("[DEV-OTP][EMAIL] Chưa cấu hình SMTP -> {} tới {}: OTP = {}", subject, toEmail, otpCode);
+            return;
+        }
         sendHtmlEmail(toEmail, subject, plainBody, htmlBody);
     }
 
     private void sendHtmlEmail(String toEmail, String subject, String plainText, String htmlBody) {
-        if (!isConfigured()) {
+        if (!isSmtpConfigured()) {
             throw new MailDeliveryException(
                     "Hệ thống chưa cấu hình Gmail SMTP (MAIL_USERNAME / MAIL_PASSWORD). Vui lòng cấu hình App Password và thử lại."
             );

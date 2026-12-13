@@ -42,8 +42,8 @@ public class Tenant {
     @Column(length = 100)
     private String email;
     
-    @Column(name = "identity_number", nullable = false, unique = true, length = 20)
-    private String identityNumber; // CMND/CCCD
+    @Column(name = "identity_number", nullable = true, unique = true, length = 20)
+    private String identityNumber; // CMND/CCCD (có thể bổ sung sau)
     
     @Column(name = "date_of_birth")
     private LocalDate dateOfBirth;

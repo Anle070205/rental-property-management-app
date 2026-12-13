@@ -230,8 +230,22 @@ public class AdminService {
 
         String note = (req.password() != null && !req.password().isBlank())
                 ? "Tài khoản đã được tạo và kích hoạt thành công."
-                : "Tài khoản đã được tạo với mật khẩu ngẫu nhiên bảo mật.";
-        return mapAccount(saved, note);
+                : "Tài khoản đã được tạo với mật khẩu tạm: " + rawPassword + " (khuyên dùng đổi sau khi đăng nhập).";
+        if (linkedRoom != null) {
+            note += " Liên kết thuê phòng " + linkedRoom.getRoomCode()
+                    + " được ghi nhận. Hợp đồng và việc bàn giao phòng do chủ nhà thực hiện.";
+        }
+        AdminAccountResponse base = mapAccount(saved, note);
+        if (linkedRoom != null && base.roomId() == null) {
+            return new AdminAccountResponse(
+                    base.id(), base.accountCode(), base.fullName(), base.email(), base.phone(),
+                    base.role(), base.isActive(), base.emailVerified(), base.phoneVerified(),
+                    base.createdAt(), base.landlordId(), base.landlordName(), base.landlordCode(),
+                    base.propertyId(), base.propertyName(), linkedRoom.getId(), linkedRoom.getRoomCode(),
+                    base.hasTenantLink(), note
+            );
+        }
+        return base;
     }
 
     @Transactional

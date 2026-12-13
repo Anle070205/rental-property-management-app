@@ -45,10 +45,15 @@ public class DashboardService {
 
         int totalRooms = rooms.size();
         int occupiedRooms = (int) rooms.stream()
-                .filter(r -> r.getStatus() == RoomStatus.OCCUPIED || r.getStatus() == RoomStatus.EXPIRING_SOON)
+                .filter(r -> r.getStatus() == RoomStatus.OCCUPIED
+                        || r.getStatus() == RoomStatus.EXPIRING_SOON
+                        || r.getStatus() == RoomStatus.NEEDS_ATTENTION)
                 .count();
         int vacantRooms = (int) rooms.stream()
                 .filter(r -> r.getStatus() == RoomStatus.VACANT)
+                .count();
+        int maintenanceRooms = (int) rooms.stream()
+                .filter(r -> r.getStatus() == RoomStatus.MAINTENANCE)
                 .count();
         int expiringSoonRooms = (int) rooms.stream()
                 .filter(r -> r.getStatus() == RoomStatus.EXPIRING_SOON)
@@ -56,10 +61,14 @@ public class DashboardService {
         int needsAttentionStatusCount = (int) rooms.stream()
                 .filter(r -> r.getStatus() == RoomStatus.NEEDS_ATTENTION)
                 .count();
+        double occupancyRate = totalRooms > 0
+                ? Math.round((occupiedRooms * 1000.0) / totalRooms) / 10.0
+                : 0.0;
 
         BigDecimal totalRevenue = BigDecimal.ZERO;
         BigDecimal collectedAmount = BigDecimal.ZERO;
         BigDecimal uncollectedAmount = BigDecimal.ZERO;
+        int overdueInvoiceCount = 0;
 
         Map<Long, BigDecimal> roomDebtMap = new HashMap<>();
         Map<Long, Integer> roomOverdueCountMap = new HashMap<>();
@@ -74,6 +83,7 @@ public class DashboardService {
             Long rId = inv.getRoom().getId();
             roomDebtMap.merge(rId, inv.getRemainingAmount(), BigDecimal::add);
             if (inv.getRemainingAmount().compareTo(BigDecimal.ZERO) > 0 && inv.getDueDate().isBefore(today)) {
+                overdueInvoiceCount++;
                 roomOverdueCountMap.merge(rId, 1, Integer::sum);
             }
             byMonth.computeIfAbsent(inv.getBillingMonth(), k -> new ArrayList<>()).add(inv);
@@ -106,11 +116,15 @@ public class DashboardService {
         }
 
         List<RoomHealthScoreResponse> healthScores = rooms.stream()
+                .filter(r -> r.getStatus() != RoomStatus.VACANT && r.getStatus() != RoomStatus.MAINTENANCE)
                 .map(healthScoreService::calculateRoomHealthScore)
                 .collect(Collectors.toList());
         int averageHealthScore = healthScores.isEmpty()
                 ? 0
                 : (int) Math.round(healthScores.stream().mapToInt(RoomHealthScoreResponse::getTotalScore).average().orElse(0));
+        int lowHealthScoreRooms = (int) healthScores.stream()
+                .filter(h -> h.getTotalScore() < 60)
+                .count();
 
         Map<Long, RoomHealthScoreResponse> healthByRoomId = healthScores.stream()
                 .collect(Collectors.toMap(RoomHealthScoreResponse::getRoomId, h -> h, (a, b) -> a));
@@ -175,13 +189,18 @@ public class DashboardService {
                 totalRooms,
                 occupiedRooms,
                 vacantRooms,
+                maintenanceRooms,
                 expiringSoonRooms,
                 issueRooms,
+                occupancyRate,
                 totalRevenue,
                 collectedAmount,
                 uncollectedAmount,
+                uncollectedAmount,
                 collectionRate,
                 averageHealthScore,
+                overdueInvoiceCount,
+                lowHealthScoreRooms,
                 pendingBookingCount,
                 monthlyRevenues,
                 expiringContracts,

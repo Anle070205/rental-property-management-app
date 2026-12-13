@@ -20,9 +20,10 @@ public class HealthScoreController {
     public ApiResponse<HealthScoreOverviewResponse> getAllRoomHealthScores(
             @AuthenticationPrincipal User landlord,
             @RequestParam(required = false) String ratingLevel,
-            @RequestParam(required = false) Long propertyId) {
+            @RequestParam(required = false) Long propertyId,
+            @RequestParam(required = false) String month) {
         HealthScoreOverviewResponse response = healthScoreService.getAllRoomHealthScores(
-                landlord.getId(), ratingLevel, propertyId
+                landlord.getId(), ratingLevel, propertyId, month
         );
         return ApiResponse.success(response);
     }
@@ -30,8 +31,9 @@ public class HealthScoreController {
     @GetMapping("/rooms/{id}/health-score")
     public ApiResponse<RoomHealthScoreResponse> getRoomHealthScore(
             @AuthenticationPrincipal User landlord,
-            @PathVariable Long id) {
-        RoomHealthScoreResponse response = healthScoreService.getRoomHealthScore(landlord.getId(), id);
+            @PathVariable Long id,
+            @RequestParam(required = false) String month) {
+        RoomHealthScoreResponse response = healthScoreService.getRoomHealthScore(landlord.getId(), id, month);
         return ApiResponse.success(response);
     }
 }

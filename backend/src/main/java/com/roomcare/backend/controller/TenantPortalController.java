@@ -6,9 +6,12 @@ import com.roomcare.backend.dto.tenant.MyContractResponse;
 import com.roomcare.backend.dto.tenant.MyRoomResponse;
 import com.roomcare.backend.dto.tenant.SubmitPaymentProofRequest;
 import com.roomcare.backend.dto.tenant.TenantDashboardResponse;
+import com.roomcare.backend.dto.tenant.TenantDebtResponse;
 import com.roomcare.backend.dto.tenant.TenantInvoiceResponse;
 import com.roomcare.backend.dto.tenant.TenantPaymentInfoResponse;
 import com.roomcare.backend.dto.tenant.TenantPaymentResponse;
+import com.roomcare.backend.dto.utility.UtilityRecordResponse;
+import java.util.List;
 import com.roomcare.backend.entity.User;
 import com.roomcare.backend.service.TenantPortalService;
 import jakarta.validation.Valid;
@@ -85,5 +88,15 @@ public class TenantPortalController {
     @GetMapping("/dashboard")
     public ApiResponse<TenantDashboardResponse> dashboard(@AuthenticationPrincipal User user) {
         return ApiResponse.success(service.dashboard(user));
+    }
+
+    @GetMapping("/debts")
+    public ApiResponse<TenantDebtResponse> debts(@AuthenticationPrincipal User user) {
+        return ApiResponse.success(service.debt(user));
+    }
+
+    @GetMapping("/utilities")
+    public ApiResponse<List<UtilityRecordResponse>> utilities(@AuthenticationPrincipal User user) {
+        return ApiResponse.success(service.utilities(user));
     }
 }

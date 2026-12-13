@@ -38,6 +38,9 @@ public class TwilioSmsOtpProvider implements SmsOtpProvider {
     private final HttpClient httpClient;
     private final ObjectMapper objectMapper;
 
+    @Value("${roomcare.auth.dev-otp-fallback:false}")
+    private boolean devOtpFallback = false;
+
     @Autowired
     public TwilioSmsOtpProvider(
             @Value("${roomcare.sms.twilio.account-sid:}") String accountSid,
@@ -84,6 +87,10 @@ public class TwilioSmsOtpProvider implements SmsOtpProvider {
 
     @Override
     public boolean isConfigured() {
+        return isTwilioConfigured() || devOtpFallback;
+    }
+
+    private boolean isTwilioConfigured() {
         boolean hasCredentials = StringUtils.hasText(accountSid) && StringUtils.hasText(authToken);
         boolean hasVerify = StringUtils.hasText(verifyServiceSid);
         boolean hasSmsSender = StringUtils.hasText(fromNumber) || StringUtils.hasText(messagingServiceSid);
@@ -104,7 +111,12 @@ public class TwilioSmsOtpProvider implements SmsOtpProvider {
 
     @Override
     public String sendOtp(String e164Phone, String otpCodeOrNull, String purposeLabel, int expirationMinutes) {
-        if (!isConfigured()) {
+        if (!isTwilioConfigured()) {
+            if (devOtpFallback) {
+                log.warn("[DEV-OTP][SMS] Chưa cấu hình Twilio -> OTP {} gửi giả lập tới {}: {}",
+                        purposeLabel, e164Phone, otpCodeOrNull);
+                return "DEV_SMS_" + System.currentTimeMillis();
+            }
             throw new SmsDeliveryException(
                     "Hệ thống chưa cấu hình dịch vụ SMS OTP (TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN và TWILIO_VERIFY_SERVICE_SID hoặc TWILIO_FROM_NUMBER)."
             );

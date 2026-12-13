@@ -92,6 +92,10 @@ public class GuestStayService {
         stay.setNote(trimToNull(request.note()));
         stay.setConsentConfirmed(true);
         stay.setQrVerified(request.qrVerified());
+        stay.setChipVerified(Boolean.TRUE.equals(request.chipVerified()));
+        stay.setFrontImageUrl(trimToNull(request.frontImageUrl()));
+        stay.setBackImageUrl(trimToNull(request.backImageUrl()));
+        stay.setGuestAddress(trimToNull(request.guestAddress()));
         stay.setStatus(GuestStay.Status.PENDING);
         stay.setRetentionUntil(request.stayEndAt().plusDays(DATA_RETENTION_DAYS));
 

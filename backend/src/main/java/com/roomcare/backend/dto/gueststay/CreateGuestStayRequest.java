@@ -42,5 +42,50 @@ public record CreateGuestStayRequest(
         @AssertTrue(message = "Cần xác nhận khách đồng ý cung cấp thông tin CCCD để khai báo lưu trú")
         boolean consentConfirmed,
 
-        boolean qrVerified
-) {}
+        boolean qrVerified,
+
+        @Size(max = 500, message = "Đường dẫn ảnh mặt trước tối đa 500 ký tự")
+        String frontImageUrl,
+
+        @Size(max = 500, message = "Đường dẫn ảnh mặt sau tối đa 500 ký tự")
+        String backImageUrl,
+
+        Boolean chipVerified,
+
+        @Size(max = 300, message = "Địa chỉ thường trú tối đa 300 ký tự")
+        String guestAddress
+) {
+    public CreateGuestStayRequest(
+            String guestFullName,
+            String guestIdentityNumber,
+            LocalDate guestDateOfBirth,
+            String guestGender,
+            String guestPhone,
+            GuestStay.Relationship relationship,
+            LocalDateTime stayStartAt,
+            LocalDateTime stayEndAt,
+            String note,
+            boolean consentConfirmed,
+            boolean qrVerified) {
+        this(guestFullName, guestIdentityNumber, guestDateOfBirth, guestGender, guestPhone,
+                relationship, stayStartAt, stayEndAt, note, consentConfirmed, qrVerified, null, null, false, null);
+    }
+
+    public CreateGuestStayRequest(
+            String guestFullName,
+            String guestIdentityNumber,
+            LocalDate guestDateOfBirth,
+            String guestGender,
+            String guestPhone,
+            GuestStay.Relationship relationship,
+            LocalDateTime stayStartAt,
+            LocalDateTime stayEndAt,
+            String note,
+            boolean consentConfirmed,
+            boolean qrVerified,
+            String frontImageUrl,
+            String backImageUrl) {
+        this(guestFullName, guestIdentityNumber, guestDateOfBirth, guestGender, guestPhone,
+                relationship, stayStartAt, stayEndAt, note, consentConfirmed, qrVerified, frontImageUrl, backImageUrl, false, null);
+    }
+}
