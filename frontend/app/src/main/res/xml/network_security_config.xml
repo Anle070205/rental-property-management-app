@@ -6,5 +6,6 @@
         <domain includeSubdomains="true">127.0.0.1</domain>
         <domain includeSubdomains="true">192.168.100.231</domain>
         <domain includeSubdomains="true">192.168.1.141</domain>
+        <domain includeSubdomains="true">172.24.152.104</domain>
     </domain-config>
 </network-security-config>
