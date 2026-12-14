@@ -1,13 +1,14 @@
 package com.example.rental_property_management_app.repositories
 
 import com.example.rental_property_management_app.models.ApiResponse
+import com.example.rental_property_management_app.models.CreateRenewalRequest
 import com.example.rental_property_management_app.models.SubmitPaymentProofRequest
 import com.example.rental_property_management_app.models.TenantInvoiceStatus
 import com.example.rental_property_management_app.network.RetrofitClient
 import retrofit2.Response
 import com.example.rental_property_management_app.utils.Constants
 
-class TenantPortalRepository {
+class TenantPortalRepository : TenantRenewalDataSource {
     private val api = RetrofitClient.apiService
 
     suspend fun invoices(month: String?, status: TenantInvoiceStatus?, page: Int) =
@@ -45,11 +46,14 @@ class TenantPortalRepository {
         }
     }
 
-    suspend fun contract() = apiResult({ api.myContract() }) { response ->
+    override suspend fun contract() = apiResult({ api.myContract() }) { response ->
         response.data?.let { if (Constants.USE_MOCK_TENANT_DATA && it.id == null) MockData.contract else it }
     }
 
-    suspend fun requestRenewal(id: Long) = apiResult({ api.requestContractRenewal(id) }) { Unit }
+    override suspend fun renewalRequests() = apiResult({ api.tenantRenewalRequests() }) { it.data ?: emptyList() }
+
+    override suspend fun requestRenewal(contractId: Long, requestKey: String) =
+        ApiResultHandler.execute { api.requestContractRenewal(contractId, requestKey, CreateRenewalRequest()) }
 
     suspend fun room() = apiResult({ api.myRoom() }) { response ->
         response.data?.let { if (Constants.USE_MOCK_TENANT_DATA && it.roomCode == null) MockData.room else it }

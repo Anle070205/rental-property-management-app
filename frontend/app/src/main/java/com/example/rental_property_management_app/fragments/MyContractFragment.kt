@@ -16,6 +16,7 @@ import com.example.rental_property_management_app.utils.DateUtils
 import com.example.rental_property_management_app.utils.PdfExportUtils
 import com.example.rental_property_management_app.utils.Resource
 import com.example.rental_property_management_app.viewmodels.MyContractViewModel
+import com.example.rental_property_management_app.viewmodels.canRequestRenewal
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.launch
@@ -42,12 +43,39 @@ class MyContractFragment : Fragment(R.layout.fragment_my_contract) {
             }
         }
         viewLifecycleOwner.lifecycleScope.launch {
-            viewModel.renewal.collect { result ->
-                binding.renew.isEnabled = result !is Resource.Loading && result !is Resource.Success
-                binding.renewalStatus.isVisible = result is Resource.Success
-                if (result is Resource.Error) {
-                    Snackbar.make(view, result.message.orEmpty(), Snackbar.LENGTH_LONG).show()
-                    viewModel.clearRenewalError()
+            viewModel.renewalStatus.collect { result ->
+                val renewal = (result as? Resource.Success)?.data
+                binding.renewalStatus.isVisible = renewal != null
+                if (renewal != null) {
+                    val statusText = when (renewal.status) {
+                        "PENDING" -> "Äang chá» chá»§ nhÃ  pháº£n há»“i"
+                        "APPROVED" -> "ÄÃ£ Ä‘Æ°á»£c cháº¥p nháº­n â€¢ Há»£p Ä‘á»“ng má»›i Ä‘ang á»Ÿ tráº¡ng thÃ¡i nhÃ¡p"
+                        "REJECTED" -> "Chá»§ nhÃ  Ä‘Ã£ tá»« chá»‘i"
+                        else -> renewal.status
+                    }
+                    binding.renewalStatus.text = listOfNotNull(statusText, renewal.responseNote?.takeIf { it.isNotBlank() })
+                        .joinToString("\nGhi chÃº: ")
+                }
+                binding.renew.isVisible = result is Resource.Success && canRequestRenewal(
+                    viewModel.contract.value.data?.status,
+                    viewModel.contract.value.data?.id,
+                    renewal
+                )
+                binding.renew.isEnabled = result !is Resource.Loading && viewModel.renewalAction.value !is Resource.Loading
+            }
+        }
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewModel.renewalAction.collect { result ->
+                when (result) {
+                    is Resource.Success -> {
+                        Snackbar.make(view, "ÄÃ£ gá»­i yÃªu cáº§u gia háº¡n", Snackbar.LENGTH_SHORT).show()
+                        viewModel.clearRenewalAction()
+                    }
+                    is Resource.Error -> {
+                        Snackbar.make(view, result.message.orEmpty(), Snackbar.LENGTH_LONG).show()
+                        viewModel.clearRenewalError()
+                    }
+                    is Resource.Loading, null -> Unit
                 }
             }
         }
@@ -116,7 +144,10 @@ class MyContractFragment : Fragment(R.layout.fragment_my_contract) {
 
         binding.terms.text = contract.terms
         binding.btnDownloadContractPdf.setOnClickListener { exportContractPdf(contract) }
-        binding.renew.isVisible = contract.status == "ACTIVE" && contract.id != null
+        val renewalState = viewModel.renewalStatus.value
+        binding.renew.isVisible = renewalState is Resource.Success && canRequestRenewal(
+            contract.status, contract.id, renewalState.data
+        )
         binding.renew.setOnClickListener {
             val id = contract.id ?: return@setOnClickListener
             MaterialAlertDialogBuilder(requireContext()).setMessage(R.string.rc_contract_confirm_renew)

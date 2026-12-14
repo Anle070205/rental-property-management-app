@@ -30,6 +30,12 @@ class ContractViewModel : ViewModel() {
     private val _roommateActionState = MutableStateFlow<Resource<String>?>(null)
     val roommateActionState: StateFlow<Resource<String>?> = _roommateActionState.asStateFlow()
 
+    private val _renewalRequestsState = MutableStateFlow<Resource<List<ContractRenewalRequest>>>(Resource.Loading())
+    val renewalRequestsState: StateFlow<Resource<List<ContractRenewalRequest>>> = _renewalRequestsState.asStateFlow()
+
+    private val _renewalDecisionState = MutableStateFlow<Resource<ContractRenewalRequest>?>(null)
+    val renewalDecisionState: StateFlow<Resource<ContractRenewalRequest>?> = _renewalDecisionState.asStateFlow()
+
     private val _roomsState = MutableStateFlow<List<RoomResponse>>(emptyList())
     val roomsState: StateFlow<List<RoomResponse>> = _roomsState.asStateFlow()
 
@@ -148,6 +154,27 @@ class ContractViewModel : ViewModel() {
                 is Resource.Loading -> Unit
             }
         }
+    }
+
+    fun loadRenewalRequests() {
+        viewModelScope.launch {
+            _renewalRequestsState.value = Resource.Loading()
+            _renewalRequestsState.value = contractRepository.getRenewalRequests()
+        }
+    }
+
+    fun decideRenewalRequest(id: Long, status: String, responseNote: String?) {
+        if (_renewalDecisionState.value is Resource.Loading) return
+        viewModelScope.launch {
+            _renewalDecisionState.value = Resource.Loading()
+            val result = contractRepository.decideRenewalRequest(id, status, responseNote)
+            _renewalDecisionState.value = result
+            if (result is Resource.Success) loadRenewalRequests()
+        }
+    }
+
+    fun resetRenewalDecisionState() {
+        _renewalDecisionState.value = null
     }
 
     fun resetActionState() {

@@ -72,6 +72,15 @@
             </com.google.android.material.chip.ChipGroup>
         </HorizontalScrollView>
 
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnRenewalRequests"
+            style="@style/RoomCare.Button.Secondary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="16dp"
+            android:layout_marginBottom="10dp"
+            android:text="YÃªu cáº§u gia háº¡n" />
+
         <View
             android:layout_width="match_parent"
             android:layout_height="1dp"

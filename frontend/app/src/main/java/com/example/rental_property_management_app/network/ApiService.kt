@@ -32,7 +32,23 @@ interface ApiService {
     suspend fun myContract(): Response<ApiResponse<MyContract>>
 
     @POST("api/tenant/contracts/{id}/renewal-requests")
-    suspend fun requestContractRenewal(@Path("id") id: Long): Response<ApiResponse<Unit>>
+    suspend fun requestContractRenewal(
+        @Path("id") id: Long,
+        @Header("Idempotency-Key") requestKey: String,
+        @Body body: CreateRenewalRequest
+    ): Response<ApiResponse<ContractRenewalRequest>>
+
+    @GET("api/tenant/contract-renewal-requests")
+    suspend fun tenantRenewalRequests(): Response<ApiResponse<List<ContractRenewalRequest>>>
+
+    @GET("api/landlord/contract-renewal-requests")
+    suspend fun landlordRenewalRequests(): Response<ApiResponse<List<ContractRenewalRequest>>>
+
+    @PUT("api/landlord/contract-renewal-requests/{id}")
+    suspend fun decideRenewalRequest(
+        @Path("id") id: Long,
+        @Body decision: RenewalRequestDecision
+    ): Response<ApiResponse<ContractRenewalRequest>>
 
     @GET("api/tenant/my-room")
     suspend fun myRoom(): Response<ApiResponse<MyRoom>>

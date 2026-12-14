@@ -78,4 +78,16 @@ class ContractRepository {
             Resource.Error(e.message ?: "Lỗi kết nối")
         }
     }
+
+    suspend fun getRenewalRequests(): Resource<List<ContractRenewalRequest>> = ApiResultHandler.execute {
+        apiService.landlordRenewalRequests()
+    }
+
+    suspend fun decideRenewalRequest(
+        id: Long,
+        status: String,
+        responseNote: String?
+    ): Resource<ContractRenewalRequest> = ApiResultHandler.execute {
+        apiService.decideRenewalRequest(id, RenewalRequestDecision(status, responseNote))
+    }
 }

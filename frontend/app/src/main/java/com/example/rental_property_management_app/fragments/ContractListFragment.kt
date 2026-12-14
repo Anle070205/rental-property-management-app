@@ -62,6 +62,9 @@ class ContractListFragment : Fragment() {
         autoOpenCreate = arguments?.getBoolean("autoOpenCreate", false) == true
 
         binding.toolbar.setNavigationOnClickListener { findNavController().navigateUp() }
+        binding.btnRenewalRequests.setOnClickListener {
+            findNavController().navigate(R.id.renewalRequestsFragment)
+        }
 
         adapter = ContractAdapter { contract ->
             findNavController().navigate(
