@@ -12,6 +12,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.YearMonth;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
@@ -127,6 +128,45 @@ public class ContractService {
 
         Contract saved = contractRepository.save(contract);
         return mapToResponse(saved, true);
+    }
+
+    /** Create a fresh draft immediately after an existing contract; never alter the source contract. */
+    @Transactional
+    public Contract createRenewalDraft(Long landlordId, Long sourceContractId) {
+        Contract source = findOwnedContract(landlordId, sourceContractId);
+        if (source.getStatus() != ContractStatus.ACTIVE) {
+            throw new RuntimeException("Chá»‰ cÃ³ thá»ƒ gia háº¡n há»£p Ä‘á»“ng Ä‘ang hiá»‡u lá»±c");
+        }
+        if (source.getStartDate() == null || source.getEndDate() == null) {
+            throw new RuntimeException("Há»£p Ä‘á»“ng thiáº¿u thá»i háº¡n Ä‘á»ƒ táº¡o báº£n gia háº¡n");
+        }
+
+        LocalDate newStart = source.getEndDate().plusDays(1);
+        long durationDays = Math.max(1L, ChronoUnit.DAYS.between(source.getStartDate(), source.getEndDate()));
+        LocalDate newEnd = newStart.plusDays(durationDays);
+        validateContractDatesAndOverlap(source.getRoom(), newStart, newEnd, null);
+
+        Contract draft = new Contract();
+        draft.setContractCode(generateContractCode(source.getRoom()));
+        draft.setLandlord(source.getLandlord());
+        draft.setProperty(source.getProperty());
+        draft.setRoom(source.getRoom());
+        draft.setTenant(source.getTenant());
+        draft.setStartDate(newStart);
+        draft.setEndDate(newEnd);
+        draft.setMonthlyRent(source.getMonthlyRent());
+        draft.setDepositAmount(source.getDepositAmount());
+        draft.setElectricityUnitPrice(source.getElectricityUnitPrice());
+        draft.setWaterUnitPrice(source.getWaterUnitPrice());
+        draft.setWaterBillingMode(source.getWaterBillingMode());
+        draft.setInternetFee(source.getInternetFee());
+        draft.setGarbageFee(source.getGarbageFee());
+        draft.setServiceFee(source.getServiceFee());
+        draft.setPaymentDayOfMonth(source.getPaymentDayOfMonth());
+        draft.setTerms(source.getTerms());
+        draft.setDocumentUrl(null);
+        draft.setStatus(ContractStatus.DRAFT);
+        return contractRepository.save(draft);
     }
 
     @Transactional

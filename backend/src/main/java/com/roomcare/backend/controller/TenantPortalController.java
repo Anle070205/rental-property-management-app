@@ -71,15 +71,6 @@ public class TenantPortalController {
         return ApiResponse.success(service.contract(user));
     }
 
-    @PostMapping("/contracts/{id}/renewal-requests")
-    public ResponseEntity<ApiResponse<Void>> requestRenewal(@AuthenticationPrincipal User user,
-                                                            @PathVariable Long id) {
-        if (!service.requestRenewal(user, id)) {
-            return ResponseEntity.status(404).body(ApiResponse.error("Chưa có hợp đồng có thể gia hạn"));
-        }
-        return ResponseEntity.ok(ApiResponse.success("Đã gửi yêu cầu gia hạn"));
-    }
-
     @GetMapping("/my-room")
     public ApiResponse<MyRoomResponse> room(@AuthenticationPrincipal User user) {
         return ApiResponse.success(service.room(user));
