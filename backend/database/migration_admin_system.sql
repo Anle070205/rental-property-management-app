@@ -1,6 +1,6 @@
 -- RoomCare Admin System Migration (Idempotent for MySQL 8.x)
 -- Preserves all existing users, properties, rooms, tenants, contracts, invoices, incidents, and notifications.
-
+use RoomCare;
 -- 1. Extend users.role enum to support ADMIN (internal provisioned only, never public signup)
 ALTER TABLE users
     MODIFY COLUMN role ENUM('LANDLORD', 'TENANT', 'ADMIN') NOT NULL;

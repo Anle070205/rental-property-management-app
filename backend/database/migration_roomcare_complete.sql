@@ -1,6 +1,6 @@
 -- Migration: Complete RoomCare Schema Sync (MAINTENANCE status & GuestStay front/back CCCD image columns)
 -- Safe & idempotent for MySQL 8
-
+use RoomCare;
 ALTER TABLE rooms
     MODIFY COLUMN status VARCHAR(20) NOT NULL DEFAULT 'VACANT';
 
