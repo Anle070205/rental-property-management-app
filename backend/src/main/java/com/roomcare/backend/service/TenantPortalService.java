@@ -5,12 +5,16 @@ import com.roomcare.backend.dto.tenant.MyContractResponse;
 import com.roomcare.backend.dto.tenant.MyRoomResponse;
 import com.roomcare.backend.dto.tenant.SubmitPaymentProofRequest;
 import com.roomcare.backend.dto.tenant.TenantDashboardResponse;
+import com.roomcare.backend.dto.tenant.TenantDebtResponse;
 import com.roomcare.backend.dto.tenant.TenantInvoiceResponse;
 import com.roomcare.backend.dto.tenant.TenantPaymentInfoResponse;
 import com.roomcare.backend.dto.tenant.TenantPaymentResponse;
+import com.roomcare.backend.dto.utility.UtilityRecordResponse;
 import com.roomcare.backend.entity.Tenant;
 import com.roomcare.backend.entity.User;
 import com.roomcare.backend.repository.TenantRepository;
+import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -33,18 +37,100 @@ public class TenantPortalService {
     public TenantDashboardResponse dashboard(User user) {
         Optional<Tenant> tenantOpt = optionalTenantFor(user);
         TenantPortalProvider source = provider.getIfAvailable();
+        long unreadCount = notifications.unreadCount(user);
+        List<String> recentUpdates = List.of();
+        try {
+            var notifPage = notifications.list(user, null, false, 0, 3);
+            if (notifPage != null && notifPage.getContent() != null) {
+                recentUpdates = notifPage.getContent().stream()
+                        .map(n -> n.title() + " · " + n.content())
+                        .limit(3)
+                        .toList();
+            }
+        } catch (Exception ignored) {
+        }
+
         if (tenantOpt.isEmpty() || source == null) {
-            return new TenantDashboardResponse(user.getFullName(), null, null, null, notifications.unreadCount(user));
+            return new TenantDashboardResponse(
+                    user.getFullName(), null, null, null, unreadCount,
+                    null, null, null, null, null,
+                    BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, 0, recentUpdates
+            );
         }
         Tenant tenant = tenantOpt.get();
         var amountDue = source.amountDue(tenant).orElse(null);
+        MyRoomResponse roomInfo = source.room(tenant).orElse(null);
+        TenantDebtResponse debtInfo = source.debt(tenant).orElse(null);
+
+        Page<TenantInvoiceResponse> latestPage = source.invoices(tenant, null, null, PageRequest.of(0, 1));
+        TenantInvoiceResponse latestInv = (latestPage != null && latestPage.hasContent())
+                ? latestPage.getContent().get(0)
+                : null;
+
+        BigDecimal rentPart = BigDecimal.ZERO;
+        BigDecimal utilPart = BigDecimal.ZERO;
+        BigDecimal prevDebtPart = BigDecimal.ZERO;
+        if (latestInv != null) {
+            rentPart = zeroSafe(latestInv.roomRent());
+            utilPart = zeroSafe(latestInv.electricityAmount())
+                    .add(zeroSafe(latestInv.waterAmount()))
+                    .add(zeroSafe(latestInv.internetAmount()))
+                    .add(zeroSafe(latestInv.garbageFee()))
+                    .add(zeroSafe(latestInv.serviceAmount()))
+                    .add(zeroSafe(latestInv.otherFees()));
+            prevDebtPart = zeroSafe(latestInv.previousDebt());
+        } else if (roomInfo != null) {
+            rentPart = zeroSafe(roomInfo.rentPrice());
+        }
+
         return new TenantDashboardResponse(
                 user.getFullName(),
-                source.activeRoomCode(tenant).orElse(null),
+                roomInfo != null ? roomInfo.roomCode() : source.activeRoomCode(tenant).orElse(null),
                 amountDue == null ? null : amountDue.amount(),
                 amountDue == null ? null : amountDue.dueDate(),
-                notifications.unreadCount(user)
+                unreadCount,
+                roomInfo != null ? roomInfo.address() : null,
+                roomInfo != null ? roomInfo.contractEndDate() : null,
+                latestInv != null ? latestInv.id() : null,
+                latestInv != null ? latestInv.billingMonth() : null,
+                latestInv != null && latestInv.status() != null ? latestInv.status() : null,
+                rentPart,
+                utilPart,
+                prevDebtPart,
+                debtInfo != null ? debtInfo.totalDebt() : (amountDue != null ? amountDue.amount() : BigDecimal.ZERO),
+                debtInfo != null ? debtInfo.overdueInvoiceCount() : 0,
+                recentUpdates
         );
+    }
+
+    private BigDecimal zeroSafe(BigDecimal value) {
+        return value != null ? value : BigDecimal.ZERO;
+    }
+
+    public TenantDebtResponse debt(User user) {
+        Optional<Tenant> tenantOpt = optionalTenantFor(user);
+        TenantPortalProvider source = provider.getIfAvailable();
+        if (tenantOpt.isEmpty() || source == null) {
+            return new TenantDebtResponse(
+                    BigDecimal.ZERO, 0, 0L,
+                    BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO,
+                    List.of(), List.of()
+            );
+        }
+        return source.debt(tenantOpt.get()).orElseGet(() -> new TenantDebtResponse(
+                BigDecimal.ZERO, 0, 0L,
+                BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO,
+                List.of(), List.of()
+        ));
+    }
+
+    public List<UtilityRecordResponse> utilities(User user) {
+        Optional<Tenant> tenantOpt = optionalTenantFor(user);
+        TenantPortalProvider source = provider.getIfAvailable();
+        if (tenantOpt.isEmpty() || source == null) {
+            return List.of();
+        }
+        return source.utilities(tenantOpt.get());
     }
 
     public MyRoomResponse room(User user) {

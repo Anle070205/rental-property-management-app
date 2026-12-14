@@ -1,11 +1,15 @@
 package com.example.rental_property_management_app.fragments
 
+import android.Manifest
+import android.content.pm.PackageManager
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
+import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
@@ -24,6 +28,8 @@ import com.example.rental_property_management_app.viewmodels.PropertyViewModel
 import com.example.rental_property_management_app.viewmodels.TenantViewModel
 import com.google.android.material.datepicker.MaterialDatePicker
 import com.google.android.material.snackbar.Snackbar
+import com.journeyapps.barcodescanner.ScanContract
+import com.journeyapps.barcodescanner.ScanOptions
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -44,6 +50,20 @@ class TenantFormFragment : Fragment() {
     private var selectedDateOfBirth: Date? = null
 
     private val dateFormat = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
+
+    private val scanQrLauncher = registerForActivityResult(ScanContract()) { result ->
+        val raw = result.contents ?: return@registerForActivityResult
+        applyCccdQrPayload(raw)
+    }
+
+    private val cameraPermissionLauncher =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            if (granted) {
+                launchQrScanner()
+            } else {
+                showError("Chưa cấp quyền Camera. Bạn vẫn có thể chọn Dán chuỗi QR.")
+            }
+        }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -108,7 +128,7 @@ class TenantFormFragment : Fragment() {
         }
 
         binding.btnPasteCccdQr.setOnClickListener {
-            showCccdQrInputDialog()
+            showCccdQrOptions()
         }
 
         binding.btnSave.setOnClickListener {
@@ -122,6 +142,37 @@ class TenantFormFragment : Fragment() {
         }
     }
 
+    private fun showCccdQrOptions() {
+        val options = arrayOf("Quét QR bằng Camera", "Dán chuỗi QR thủ công")
+        AlertDialog.Builder(requireContext())
+            .setTitle("Nhập thông tin từ CCCD")
+            .setItems(options) { _, which ->
+                if (which == 0) {
+                    if (ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.CAMERA)
+                        == PackageManager.PERMISSION_GRANTED
+                    ) {
+                        launchQrScanner()
+                    } else {
+                        cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
+                    }
+                } else {
+                    showCccdQrInputDialog()
+                }
+            }
+            .setNegativeButton(getString(R.string.cancel), null)
+            .show()
+    }
+
+    private fun launchQrScanner() {
+        val options = ScanOptions().apply {
+            setDesiredBarcodeFormats(ScanOptions.QR_CODE)
+            setPrompt("Đưa mã QR trên mặt sau/trước CCCD vào khung hình")
+            setBeepEnabled(true)
+            setOrientationLocked(false)
+        }
+        scanQrLauncher.launch(options)
+    }
+
     private fun showCccdQrInputDialog() {
         val input = EditText(requireContext()).apply {
             hint = "VD: 079200001234||Nguyễn Văn An|15081998|Nam|TP.HCM|01012022"
@@ -133,26 +184,30 @@ class TenantFormFragment : Fragment() {
             .setMessage("Dán chuỗi QR quét từ CCCD gắn chip để tự điền họ tên, số CCCD, ngày sinh và địa chỉ:")
             .setView(input)
             .setPositiveButton("Giải mã") { _, _ ->
-                val parsed = CccdQrParser.parse(input.text?.toString())
-                if (parsed == null) {
-                    showError("Chuỗi QR CCCD không hợp lệ. Định dạng chuẩn dùng dấu |")
-                } else {
-                    binding.etIdCard.setText(parsed.identityNumber)
-                    binding.etFullName.setText(parsed.fullName)
-                    parsed.address?.let { binding.etNotes.setText(it) }
-                    parsed.dateOfBirthIso?.let { iso ->
-                        try {
-                            selectedDateOfBirth = DateUtils.parseApiDate(iso)
-                            selectedDateOfBirth?.let { binding.etMoveInDate.setText(dateFormat.format(it)) }
-                        } catch (_: Exception) {
-                        }
-                    }
-                    binding.cbCccdConsent.isChecked = true
-                    Snackbar.make(binding.root, "Đã điền thông tin từ QR CCCD", Snackbar.LENGTH_SHORT).show()
-                }
+                applyCccdQrPayload(input.text?.toString().orEmpty())
             }
             .setNegativeButton(getString(R.string.cancel), null)
             .show()
+    }
+
+    private fun applyCccdQrPayload(raw: String) {
+        val parsed = CccdQrParser.parse(raw)
+        if (parsed == null) {
+            showError("Chuỗi QR CCCD không hợp lệ. Định dạng chuẩn dùng dấu |")
+        } else {
+            binding.etIdCard.setText(parsed.identityNumber)
+            binding.etFullName.setText(parsed.fullName)
+            parsed.address?.let { binding.etNotes.setText(it) }
+            parsed.dateOfBirthIso?.let { iso ->
+                try {
+                    selectedDateOfBirth = DateUtils.parseApiDate(iso)
+                    selectedDateOfBirth?.let { binding.etMoveInDate.setText(dateFormat.format(it)) }
+                } catch (_: Exception) {
+                }
+            }
+            binding.cbCccdConsent.isChecked = true
+            Snackbar.make(binding.root, "Đã điền thông tin từ QR CCCD", Snackbar.LENGTH_SHORT).show()
+        }
     }
 
     private fun showDatePicker() {

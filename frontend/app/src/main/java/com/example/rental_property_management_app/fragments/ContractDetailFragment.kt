@@ -1,5 +1,7 @@
 package com.example.rental_property_management_app.fragments
 
+import android.Manifest
+import android.content.pm.PackageManager
 import android.content.res.ColorStateList
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -9,6 +11,7 @@ import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
 import androidx.core.os.bundleOf
@@ -25,6 +28,8 @@ import com.example.rental_property_management_app.utils.Resource
 import com.example.rental_property_management_app.viewmodels.ContractViewModel
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.snackbar.Snackbar
+import com.journeyapps.barcodescanner.ScanContract
+import com.journeyapps.barcodescanner.ScanOptions
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
@@ -36,6 +41,21 @@ class ContractDetailFragment : Fragment() {
     private val viewModel: ContractViewModel by viewModels()
     private var contractId: Long = 0L
     private var currentContract: ContractResponse? = null
+    private var pendingQrCallback: ((String) -> Unit)? = null
+
+    private val scanQrLauncher = registerForActivityResult(ScanContract()) { result ->
+        val raw = result.contents ?: return@registerForActivityResult
+        pendingQrCallback?.invoke(raw)
+    }
+
+    private val cameraPermissionLauncher =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            if (granted) {
+                launchQrScanner()
+            } else {
+                Snackbar.make(binding.root, "Chưa cấp quyền Camera. Bạn vẫn có thể dán chuỗi QR.", Snackbar.LENGTH_LONG).show()
+            }
+        }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -264,25 +284,48 @@ class ContractDetailFragment : Fragment() {
             setPadding(40, 20, 40, 12)
         }
         val etQr = EditText(ctx).apply { hint = "Dán chuỗi QR CCCD (tùy chọn để tự điền)" }
-        val btnParseQr = MaterialButton(ctx).apply { text = "Giải mã QR CCCD" }
+        val btnScanQr = MaterialButton(ctx).apply { text = "Quét QR bằng Camera" }
+        val btnParseQr = MaterialButton(
+            ctx,
+            null,
+            com.google.android.material.R.attr.materialButtonOutlinedStyle
+        ).apply { text = "Giải mã chuỗi QR" }
         val etName = EditText(ctx).apply { hint = "Họ và tên người ở cùng *" }
         val etPhone = EditText(ctx).apply { hint = "Số điện thoại (tùy chọn)" }
         val etRel = EditText(ctx).apply { hint = "Quan hệ (VD: Bạn cùng phòng / Vợ chồng)" }
         val etIdNum = EditText(ctx).apply { hint = "Số CCCD (tùy chọn)" }
         val cbConsent = CheckBox(ctx).apply { text = "Người ở cùng đồng ý lưu CCCD phục vụ cư trú" }
 
-        btnParseQr.setOnClickListener {
-            val parsed = CccdQrParser.parse(etQr.text?.toString())
+        val applyQrRaw: (String) -> Unit = { raw ->
+            val parsed = CccdQrParser.parse(raw)
             if (parsed == null) {
                 Snackbar.make(binding.root, "Chuỗi QR CCCD không hợp lệ", Snackbar.LENGTH_SHORT).show()
             } else {
+                etQr.setText(raw)
                 etIdNum.setText(parsed.identityNumber)
                 etName.setText(parsed.fullName)
                 cbConsent.isChecked = true
+                Snackbar.make(binding.root, "Đã điền thông tin từ QR CCCD", Snackbar.LENGTH_SHORT).show()
             }
         }
 
+        btnScanQr.setOnClickListener {
+            pendingQrCallback = applyQrRaw
+            if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.CAMERA)
+                == PackageManager.PERMISSION_GRANTED
+            ) {
+                launchQrScanner()
+            } else {
+                cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
+            }
+        }
+
+        btnParseQr.setOnClickListener {
+            applyQrRaw(etQr.text?.toString().orEmpty())
+        }
+
         container.addView(etQr)
+        container.addView(btnScanQr)
         container.addView(btnParseQr)
         container.addView(etName)
         container.addView(etPhone)
@@ -326,6 +369,16 @@ class ContractDetailFragment : Fragment() {
             }
         }
         dialog.show()
+    }
+
+    private fun launchQrScanner() {
+        val options = ScanOptions().apply {
+            setDesiredBarcodeFormats(ScanOptions.QR_CODE)
+            setPrompt("Đưa mã QR CCCD người ở cùng vào khung hình")
+            setBeepEnabled(true)
+            setOrientationLocked(false)
+        }
+        scanQrLauncher.launch(options)
     }
 
     private fun formatDate(iso: String): String {

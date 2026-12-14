@@ -1,23 +1,31 @@
 package com.roomcare.backend.service;
 
+import com.roomcare.backend.dto.debt.DebtExportResponse;
 import com.roomcare.backend.dto.debt.DebtHistoryItemResponse;
 import com.roomcare.backend.dto.debt.DebtSummaryResponse;
+import com.roomcare.backend.dto.debt.RemindDebtRequest;
+import com.roomcare.backend.dto.debt.RemindDebtResponse;
 import com.roomcare.backend.dto.debt.RoomTenantDebtResponse;
 import com.roomcare.backend.dto.invoice.InvoiceResponse;
 import com.roomcare.backend.entity.Invoice;
 import com.roomcare.backend.entity.InvoiceStatus;
+import com.roomcare.backend.entity.NotificationType;
 import com.roomcare.backend.entity.Payment;
 import com.roomcare.backend.entity.Tenant;
 import com.roomcare.backend.repository.InvoiceRepository;
 import com.roomcare.backend.repository.PaymentRepository;
 import com.roomcare.backend.repository.TenantRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.text.NumberFormat;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
@@ -32,6 +40,9 @@ public class DebtService {
     private final InvoiceRepository invoiceRepository;
     private final PaymentRepository paymentRepository;
     private final TenantRepository tenantRepository;
+
+    @Autowired(required = false)
+    private NotificationService notificationService;
 
     @Transactional(readOnly = true)
     public DebtSummaryResponse getDebts(
@@ -86,13 +97,157 @@ public class DebtService {
         int totalUnpaidInvoices = items.stream().mapToInt(RoomTenantDebtResponse::getUnpaidInvoicesCount).sum();
         int totalOverdueInvoices = items.stream().mapToInt(RoomTenantDebtResponse::getOverdueInvoicesCount).sum();
 
+        LocalDate today = LocalDate.now();
+        String currentYm = normalizedMonth != null ? normalizedMonth : YearMonth.now().toString();
+        BigDecimal overdueDebtAmount = BigDecimal.ZERO;
+        BigDecimal currentMonthDebtAmount = BigDecimal.ZERO;
+        Set<Long> overdueTenants = new HashSet<>();
+        Set<Long> currentMonthTenants = new HashSet<>();
+        BigDecimal billedInCurrentMonth = BigDecimal.ZERO;
+        BigDecimal collectedThisMonthAmount = BigDecimal.ZERO;
+
+        for (Invoice inv : allInvoices) {
+            if (inv.getStatus() == InvoiceStatus.DRAFT || inv.getStatus() == InvoiceStatus.CANCELLED) {
+                continue;
+            }
+            if (currentYm.equals(inv.getBillingMonth())) {
+                billedInCurrentMonth = billedInCurrentMonth.add(inv.getTotalAmount());
+                collectedThisMonthAmount = collectedThisMonthAmount.add(inv.getPaidAmount());
+                if (inv.getRemainingAmount().compareTo(BigDecimal.ZERO) > 0) {
+                    currentMonthDebtAmount = currentMonthDebtAmount.add(inv.getRemainingAmount());
+                    if (inv.getTenant() != null) {
+                        currentMonthTenants.add(inv.getTenant().getId());
+                    }
+                }
+            }
+            if (inv.getRemainingAmount().compareTo(BigDecimal.ZERO) > 0 && inv.getDueDate().isBefore(today)) {
+                overdueDebtAmount = overdueDebtAmount.add(inv.getRemainingAmount());
+                if (inv.getTenant() != null) {
+                    overdueTenants.add(inv.getTenant().getId());
+                }
+            }
+        }
+
+        BigDecimal totalAllBilled = allInvoices.stream()
+                .filter(inv -> inv.getStatus() != InvoiceStatus.DRAFT && inv.getStatus() != InvoiceStatus.CANCELLED)
+                .map(Invoice::getTotalAmount)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        BigDecimal totalAllPaid = allInvoices.stream()
+                .filter(inv -> inv.getStatus() != InvoiceStatus.DRAFT && inv.getStatus() != InvoiceStatus.CANCELLED)
+                .map(Invoice::getPaidAmount)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        double collectionRatePercent = totalAllBilled.compareTo(BigDecimal.ZERO) > 0
+                ? totalAllPaid.multiply(new BigDecimal("100"))
+                        .divide(totalAllBilled, 1, RoundingMode.HALF_UP)
+                        .doubleValue()
+                : 100.0;
+
         return new DebtSummaryResponse(
                 totalDebtAmount,
                 totalUnpaidInvoices,
                 totalOverdueInvoices,
                 items.size(),
+                overdueDebtAmount,
+                overdueTenants.size(),
+                currentMonthDebtAmount,
+                currentMonthTenants.size(),
+                collectedThisMonthAmount,
+                collectionRatePercent,
                 items
         );
+    }
+
+    @Transactional
+    public RemindDebtResponse sendDebtReminders(Long landlordId, RemindDebtRequest req) {
+        DebtSummaryResponse summary = getDebts(landlordId, null, null, null, null, null);
+        Set<Long> targetIds = (req != null && req.tenantIds() != null && !req.tenantIds().isEmpty())
+                ? new HashSet<>(req.tenantIds())
+                : null;
+        String customMsg = req != null && req.customMessage() != null && !req.customMessage().isBlank()
+                ? req.customMessage().trim()
+                : null;
+
+        NumberFormat vndFmt = NumberFormat.getNumberInstance(Locale.forLanguageTag("vi-VN"));
+        int notifiedCount = 0;
+        int skippedCount = 0;
+        List<String> notifiedTenants = new ArrayList<>();
+
+        for (RoomTenantDebtResponse item : summary.getItems()) {
+            if (targetIds != null && (item.getTenantId() == null || !targetIds.contains(item.getTenantId()))) {
+                continue;
+            }
+            if (item.getTenantId() == null) {
+                skippedCount++;
+                continue;
+            }
+            Optional<Tenant> tenantOpt = tenantRepository.findById(item.getTenantId());
+            if (tenantOpt.isEmpty() || tenantOpt.get().getUser() == null) {
+                skippedCount++;
+                continue;
+            }
+            Tenant tenant = tenantOpt.get();
+            String amountStr = vndFmt.format(item.getTotalDebt()) + " VNĐ";
+            String title = "Nhắc thanh toán tiền phòng " + (item.getRoomCode() != null ? item.getRoomCode() : "");
+            String body = customMsg != null
+                    ? customMsg.replace("{amount}", amountStr).replace("{room}", Objects.toString(item.getRoomCode(), ""))
+                    : "Xin chào " + tenant.getFullName() + ", phòng " + Objects.toString(item.getRoomCode(), "")
+                            + " hiện còn công nợ " + amountStr
+                            + (item.getMaxDaysOverdue() > 0 ? " (quá hạn " + item.getMaxDaysOverdue() + " ngày)." : ".")
+                            + " Vui lòng kiểm tra và thanh toán sớm.";
+            if (notificationService != null) {
+                notificationService.createNotification(
+                        tenant.getUser(),
+                        NotificationType.PAYMENT,
+                        title,
+                        body,
+                        item.getLatestInvoiceId()
+                );
+            }
+            notifiedCount++;
+            notifiedTenants.add(tenant.getFullName() + " (P." + item.getRoomCode() + ")");
+        }
+
+        String msg = notifiedCount > 0
+                ? "Đã gửi nhắc nợ đến " + notifiedCount + " người thuê."
+                : "Chưa gửi được nhắc nợ (người thuê chưa kích hoạt tài khoản ứng dụng).";
+        return new RemindDebtResponse(notifiedCount, skippedCount, notifiedTenants, msg);
+    }
+
+    @Transactional(readOnly = true)
+    public DebtExportResponse exportDebtReport(
+            Long landlordId,
+            Long roomId,
+            String month,
+            String overdueLevel,
+            String keyword) {
+        DebtSummaryResponse summary = getDebts(landlordId, roomId, null, month, overdueLevel, keyword);
+        StringBuilder sb = new StringBuilder("\uFEFF");
+        sb.append("Phong,Nha tro,Nguoi thue,So dien thoai,Tong da lap,Da thanh toan,Con no,So HD qua han,So ngay tre toi da,Muc do\n");
+        for (RoomTenantDebtResponse item : summary.getItems()) {
+            sb.append(csvCell(item.getRoomCode())).append(',')
+                    .append(csvCell(item.getPropertyName())).append(',')
+                    .append(csvCell(item.getTenantName())).append(',')
+                    .append(csvCell(item.getTenantPhone())).append(',')
+                    .append(item.getTotalBilled().toPlainString()).append(',')
+                    .append(item.getTotalPaid().toPlainString()).append(',')
+                    .append(item.getTotalDebt().toPlainString()).append(',')
+                    .append(item.getOverdueInvoicesCount()).append(',')
+                    .append(item.getMaxDaysOverdue()).append(',')
+                    .append(csvCell(item.getOverdueLevel()))
+                    .append('\n');
+        }
+        String todayTag = LocalDate.now().toString();
+        return new DebtExportResponse(
+                "roomcare_cong_no_" + todayTag + ".csv",
+                sb.toString(),
+                LocalDateTime.now().format(DT_DISPLAY)
+        );
+    }
+
+    private String csvCell(String raw) {
+        if (raw == null) return "";
+        String escaped = raw.replace("\"", "\"\"");
+        return "\"" + escaped + "\"";
     }
 
     @Transactional(readOnly = true)
@@ -259,23 +414,47 @@ public class DebtService {
             res.setTenantPhone(inv.getTenant().getPhone());
         }
         res.setBillingMonth(inv.getBillingMonth());
+        res.setUtilityRecordId(inv.getUtilityRecordId());
+        if (inv.getContract() != null) {
+            res.setContractId(inv.getContract().getId());
+            res.setContractCode(inv.getContract().getContractCode());
+        }
         res.setRoomRent(inv.getRoomRent());
         res.setElectricityAmount(inv.getElectricityAmount());
         res.setWaterAmount(inv.getWaterAmount());
         res.setInternetAmount(inv.getInternetAmount());
+        res.setGarbageFee(inv.getGarbageFee());
         res.setServiceAmount(inv.getServiceAmount());
         res.setOtherFees(inv.getOtherFees());
         res.setPreviousDebt(inv.getPreviousDebt());
+        res.setAdjustmentAmount(inv.getAdjustmentAmount());
+        res.setAdjustmentReason(inv.getAdjustmentReason());
         res.setDiscountAmount(inv.getDiscountAmount());
         res.setTotalAmount(inv.getTotalAmount());
         res.setPaidAmount(inv.getPaidAmount());
         res.setRemainingAmount(inv.getRemainingAmount());
+        res.setPrevElectricIndex(inv.getPrevElectricIndex());
+        res.setCurrElectricIndex(inv.getCurrElectricIndex());
+        res.setElectricUsage(inv.getElectricUsage());
+        res.setElectricUnitPrice(inv.getElectricUnitPrice());
+        res.setPrevWaterIndex(inv.getPrevWaterIndex());
+        res.setCurrWaterIndex(inv.getCurrWaterIndex());
+        res.setWaterUsage(inv.getWaterUsage());
+        res.setWaterUnitPrice(inv.getWaterUnitPrice());
+        res.setWaterBillingMode(inv.getWaterBillingMode() != null ? inv.getWaterBillingMode().name() : null);
+        res.setOccupantCount(inv.getOccupantCount());
         res.setStatus(daysOverdue > 0 && inv.getRemainingAmount().compareTo(BigDecimal.ZERO) > 0
                 ? InvoiceStatus.OVERDUE
                 : inv.getStatus());
         res.setDueDate(inv.getDueDate());
         res.setDaysOverdue(daysOverdue);
         res.setNotes(inv.getNotes());
+        res.setPaymentProofNote(inv.getPaymentProofNote());
+        res.setPaymentProofUrl(inv.getPaymentProofUrl());
+        res.setPaymentProofSubmittedAt(inv.getPaymentProofSubmittedAt());
+        res.setPublishedAt(inv.getPublishedAt());
+        res.setCreatedAt(inv.getCreatedAt());
+        res.setUpdatedAt(inv.getUpdatedAt());
         return res;
     }
 

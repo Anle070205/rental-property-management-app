@@ -323,6 +323,8 @@
     </fragment>
     <fragment android:id="@+id/paymentHistoryFragment"
         android:name="com.example.rental_property_management_app.fragments.PaymentHistoryFragment" android:label="@string/rc_payment_history" />
+    <fragment android:id="@+id/tenantDebtFragment"
+        android:name="com.example.rental_property_management_app.fragments.TenantDebtFragment" android:label="@string/rc_tenant_debt_title" />
 
     <!-- Phase 4: Member 2 - Finance, Utilities, Debt & Health Score -->
     <fragment
@@ -368,6 +370,19 @@
             android:name="roomId"
             android:defaultValue="0L"
             app:argType="long" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/roomHealthScoreDetailFragment"
+        android:name="com.example.rental_property_management_app.fragments.RoomHealthScoreDetailFragment"
+        android:label="@string/rc_health_detail_title">
+        <argument
+            android:name="roomId"
+            app:argType="long" />
+        <argument
+            android:name="month"
+            android:defaultValue=""
+            app:argType="string" />
     </fragment>
 
     <!-- Marketplace, Booking & Contact -->

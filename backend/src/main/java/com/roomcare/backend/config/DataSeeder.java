@@ -43,6 +43,15 @@ public class DataSeeder {
     private final IncidentService incidentService;
     private final NotificationService notificationService;
     private final HealthScoreService healthScoreService;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private ContractRepository contractRepository;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private AdminBroadcastRepository adminBroadcastRepository;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private GuestStayRepository guestStayRepository;
     
     @Bean
     public CommandLineRunner seedData() {
@@ -66,8 +75,135 @@ public class DataSeeder {
             }
 
             ensureDevAdminAccount();
+            ensureCompleteDemoEntities();
             syncAllRoomHealthScores();
         };
+    }
+
+    private void ensureCompleteDemoEntities() {
+        User landlord1 = userRepository.findByEmail("landlord1@example.com").orElse(null);
+        User admin = userRepository.findByEmail("admin@roomcare.vn").orElse(null);
+        if (landlord1 != null) {
+            List<Property> props = propertyRepository.findByLandlordId(landlord1.getId(), PageRequest.of(0, 10)).getContent();
+            Property p1 = props.isEmpty() ? null : props.get(0);
+            List<Room> landlordRooms = roomRepository.findByLandlordId(landlord1.getId(), PageRequest.of(0, 50)).getContent();
+            if (p1 != null) {
+                boolean hasMaintenance = landlordRooms.stream().anyMatch(r -> r.getStatus() == RoomStatus.MAINTENANCE);
+                if (!hasMaintenance && !roomRepository.existsByPropertyIdAndRoomCode(p1.getId(), "405")) {
+                    Room r405 = new Room();
+                    r405.setProperty(p1);
+                    r405.setRoomCode("405");
+                    r405.setFloor(4);
+                    r405.setArea(new BigDecimal("22.00"));
+                    r405.setRentPrice(new BigDecimal("2800000"));
+                    r405.setDeposit(new BigDecimal("2800000"));
+                    r405.setCapacity(2);
+                    r405.setAmenities("Điều hòa, Nóng lạnh");
+                    r405.setDescription("Đang sửa chữa hệ thống ống nước định kỳ");
+                    r405.setStatus(RoomStatus.MAINTENANCE);
+                    r405.setHealthScore(100);
+                    roomRepository.save(r405);
+                }
+                if (!roomRepository.existsByPropertyIdAndRoomCode(p1.getId(), "402")) {
+                    Room r402 = new Room();
+                    r402.setProperty(p1);
+                    r402.setRoomCode("402");
+                    r402.setFloor(4);
+                    r402.setArea(new BigDecimal("24.00"));
+                    r402.setRentPrice(new BigDecimal("3200000"));
+                    r402.setDeposit(new BigDecimal("3200000"));
+                    r402.setCapacity(2);
+                    r402.setAmenities("Điều hòa, Nóng lạnh, Wifi, Ban công");
+                    r402.setDescription("Phòng trống mới sơn sửa, sẵn sàng bàn giao");
+                    r402.setStatus(RoomStatus.VACANT);
+                    r402.setHealthScore(100);
+                    roomRepository.save(r402);
+                }
+            }
+
+            if (contractRepository != null && contractRepository.count() == 0) {
+                User tenantUser = userRepository.findByEmail("tenant1@example.com").orElse(null);
+                Tenant tenant1 = tenantUser != null ? tenantRepository.findByUserId(tenantUser.getId()).orElse(null) : null;
+                Room r102 = roomRepository.findByLandlordId(landlord1.getId(), PageRequest.of(0, 50)).getContent()
+                        .stream().filter(r -> "102".equals(r.getRoomCode())).findFirst().orElse(null);
+                if (tenant1 != null && r102 != null) {
+                    Contract c = new Contract();
+                    c.setLandlord(landlord1);
+                    c.setProperty(r102.getProperty());
+                    c.setRoom(r102);
+                    c.setTenant(tenant1);
+                    c.setContractCode("HD-" + YearMonth.now().toString().replace("-", "") + "-102");
+                    c.setStartDate(LocalDate.now().minusMonths(4).withDayOfMonth(1));
+                    c.setEndDate(LocalDate.now().plusMonths(8).withDayOfMonth(1));
+                    c.setMonthlyRent(r102.getRentPrice());
+                    c.setDepositAmount(r102.getDeposit());
+                    c.setElectricityUnitPrice(new BigDecimal("3500"));
+                    c.setWaterUnitPrice(new BigDecimal("15000"));
+                    c.setWaterBillingMode(WaterBillingMode.METERED);
+                    c.setInternetFee(new BigDecimal("100000"));
+                    c.setGarbageFee(BigDecimal.ZERO);
+                    c.setServiceFee(new BigDecimal("50000"));
+                    c.setPaymentDayOfMonth(5);
+                    c.setStatus(ContractStatus.ACTIVE);
+                    c.setSignedAt(LocalDateTime.now().minusMonths(4));
+                    c.setActivatedAt(LocalDateTime.now().minusMonths(4));
+                    c.setTerms("Hợp đồng thuê phòng " + r102.getRoomCode() + " thanh toán định kỳ trước ngày 05 hàng tháng.");
+                    contractRepository.save(c);
+                }
+            }
+
+            if (guestStayRepository != null && guestStayRepository.count() == 0) {
+                User tenantUser = userRepository.findByEmail("tenant1@example.com").orElse(null);
+                Tenant tenant1 = tenantUser != null ? tenantRepository.findByUserId(tenantUser.getId()).orElse(null) : null;
+                Room r102 = roomRepository.findByLandlordId(landlord1.getId(), PageRequest.of(0, 50)).getContent()
+                        .stream().filter(r -> "102".equals(r.getRoomCode())).findFirst().orElse(null);
+                if (tenant1 != null && r102 != null) {
+                    GuestStay gs = new GuestStay();
+                    gs.setTenant(tenant1);
+                    gs.setRoom(r102);
+                    gs.setLandlord(landlord1);
+                    gs.setGuestFullName("Nguyễn Minh Bạn");
+                    gs.setGuestIdentityNumber("079200008899");
+                    gs.setGuestDateOfBirth(LocalDate.of(1999, 8, 15));
+                    gs.setGuestGender("Nam");
+                    gs.setGuestPhone("0905123456");
+                    gs.setRelationship(GuestStay.Relationship.FRIEND);
+                    gs.setStayStartAt(LocalDateTime.now().withHour(19).withMinute(0));
+                    gs.setStayEndAt(LocalDateTime.now().plusDays(1).withHour(9).withMinute(0));
+                    gs.setNote("Bạn ghé thăm qua đêm cuối tuần");
+                    gs.setConsentConfirmed(true);
+                    gs.setQrVerified(true);
+                    gs.setStatus(GuestStay.Status.PENDING);
+                    gs.setRetentionUntil(LocalDateTime.now().plusDays(31));
+                    guestStayRepository.save(gs);
+                }
+            }
+        }
+
+        if (adminBroadcastRepository != null && admin != null && adminBroadcastRepository.count() == 0) {
+            AdminBroadcast sent = new AdminBroadcast();
+            sent.setBroadcastCode("TB001-101");
+            sent.setTitle("Chào mừng vận hành hệ thống RoomCare");
+            sent.setContent("Hệ thống quản lý nhà trọ RoomCare đã cập nhật đồng bộ quy trình hóa đơn, công nợ và Health Score.");
+            sent.setTargetAudience(AdminBroadcast.Audience.ALL);
+            sent.setStatus(AdminBroadcast.Status.SENT);
+            sent.setRecipientCount((int) userRepository.count());
+            sent.setSentAt(LocalDateTime.now().minusDays(1));
+            sent.setCreatedBy(admin);
+            sent.setCreatedByName(admin.getFullName() + " · ADMIN");
+            adminBroadcastRepository.save(sent);
+
+            AdminBroadcast draft = new AdminBroadcast();
+            draft.setBroadcastCode("TB002-102");
+            draft.setTitle("Nhắc nhở bảo trì định kỳ hệ thống điện tháng tới");
+            draft.setContent("Bản nháp thông báo gửi các chủ nhà rà soát lại công tơ trước ngày 28 hàng tháng.");
+            draft.setTargetAudience(AdminBroadcast.Audience.LANDLORD);
+            draft.setStatus(AdminBroadcast.Status.DRAFT);
+            draft.setRecipientCount(0);
+            draft.setCreatedBy(admin);
+            draft.setCreatedByName(admin.getFullName() + " · ADMIN");
+            adminBroadcastRepository.save(draft);
+        }
     }
 
     private void ensureDevAdminAccount() {

@@ -22,6 +22,28 @@ data class HealthFactorResponse(
     val detail: String
 )
 
+data class HealthTrendPointResponse(
+    @SerializedName("billingMonth")
+    val billingMonth: String,
+
+    @SerializedName("label")
+    val label: String,
+
+    @SerializedName("score")
+    val score: Int
+)
+
+data class HealthActionResponse(
+    @SerializedName("title")
+    val title: String,
+
+    @SerializedName("subtitle")
+    val subtitle: String,
+
+    @SerializedName("actionType")
+    val actionType: String
+)
+
 data class RoomHealthScoreResponse(
     @SerializedName("roomId")
     val roomId: Long,
@@ -56,8 +78,20 @@ data class RoomHealthScoreResponse(
     @SerializedName("scoreDelta")
     val scoreDelta: Int,
 
+    @SerializedName("updatedAt")
+    val updatedAt: String? = null,
+
     @SerializedName("factors")
     val factors: List<HealthFactorResponse> = emptyList(),
+
+    @SerializedName("summaryFactors")
+    val summaryFactors: List<HealthFactorResponse> = emptyList(),
+
+    @SerializedName("monthlyTrend")
+    val monthlyTrend: List<HealthTrendPointResponse> = emptyList(),
+
+    @SerializedName("suggestedActions")
+    val suggestedActions: List<HealthActionResponse> = emptyList(),
 
     @SerializedName("reasonsForDeduction")
     val reasonsForDeduction: List<String> = emptyList(),
@@ -76,6 +110,15 @@ data class HealthScoreOverviewResponse(
     @SerializedName("totalRooms")
     val totalRooms: Int,
 
+    @SerializedName("occupiedRoomsCount")
+    val occupiedRoomsCount: Int = 0,
+
+    @SerializedName("vacantRoomsCount")
+    val vacantRoomsCount: Int = 0,
+
+    @SerializedName("maintenanceRoomsCount")
+    val maintenanceRoomsCount: Int = 0,
+
     @SerializedName("goodRoomsCount")
     val goodRoomsCount: Int,
 
@@ -84,6 +127,12 @@ data class HealthScoreOverviewResponse(
 
     @SerializedName("riskRoomsCount")
     val riskRoomsCount: Int,
+
+    @SerializedName("month")
+    val month: String? = null,
+
+    @SerializedName("updatedAt")
+    val updatedAt: String? = null,
 
     @SerializedName("formulaSummary")
     val formulaSummary: String?,

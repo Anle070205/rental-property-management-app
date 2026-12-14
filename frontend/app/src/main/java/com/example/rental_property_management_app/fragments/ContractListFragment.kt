@@ -40,6 +40,8 @@ class ContractListFragment : Fragment() {
     private var tenantsList: List<TenantResponse> = emptyList()
     private var preselectRoomId: Long? = null
     private var preselectTenantId: Long? = null
+    private var autoOpenCreate: Boolean = false
+    private var hasAutoOpenedCreate: Boolean = false
 
     private val isoDateRegex = Regex("^\\d{4}-\\d{2}-\\d{2}$")
 
@@ -57,6 +59,7 @@ class ContractListFragment : Fragment() {
 
         preselectRoomId = arguments?.getLong("roomId", 0L)?.takeIf { it > 0L }
         preselectTenantId = arguments?.getLong("tenantId", 0L)?.takeIf { it > 0L }
+        autoOpenCreate = arguments?.getBoolean("autoOpenCreate", false) == true
 
         binding.toolbar.setNavigationOnClickListener { findNavController().navigateUp() }
 
@@ -104,10 +107,16 @@ class ContractListFragment : Fragment() {
 
     private fun observeStates() {
         viewLifecycleOwner.lifecycleScope.launch {
-            viewModel.roomsState.collectLatest { roomsList = it }
+            viewModel.roomsState.collectLatest {
+                roomsList = it
+                maybeAutoOpenCreateDialog()
+            }
         }
         viewLifecycleOwner.lifecycleScope.launch {
-            viewModel.tenantsState.collectLatest { tenantsList = it }
+            viewModel.tenantsState.collectLatest {
+                tenantsList = it
+                maybeAutoOpenCreateDialog()
+            }
         }
         viewLifecycleOwner.lifecycleScope.launch {
             viewModel.contractsState.collectLatest { resource ->
@@ -171,6 +180,21 @@ class ContractListFragment : Fragment() {
                     }
                 }
             }
+        }
+    }
+
+    private fun maybeAutoOpenCreateDialog() {
+        if (!autoOpenCreate || hasAutoOpenedCreate) return
+        if (roomsList.isNotEmpty() && tenantsList.isNotEmpty()) {
+            hasAutoOpenedCreate = true
+            showCreateContractDialog()
+        } else if (roomsList.isNotEmpty() && tenantsList.isEmpty()) {
+            hasAutoOpenedCreate = true
+            Snackbar.make(
+                binding.root,
+                "Phòng đang trống. Vui lòng tạo hồ sơ khách thuê trước khi lập hợp đồng.",
+                Snackbar.LENGTH_LONG
+            ).show()
         }
     }
 

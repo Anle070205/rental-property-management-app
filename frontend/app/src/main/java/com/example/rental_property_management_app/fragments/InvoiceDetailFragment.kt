@@ -17,6 +17,7 @@ import com.example.rental_property_management_app.databinding.DialogRecordPaymen
 import com.example.rental_property_management_app.databinding.FragmentInvoiceDetailBinding
 import com.example.rental_property_management_app.models.*
 import com.example.rental_property_management_app.utils.CurrencyUtils
+import com.example.rental_property_management_app.utils.ImageLoader
 import com.example.rental_property_management_app.utils.Resource
 import com.example.rental_property_management_app.viewmodels.InvoiceViewModel
 import com.google.android.material.snackbar.Snackbar
@@ -295,8 +296,10 @@ class InvoiceDetailFragment : Fragment() {
                     if (!invoice.paymentProofUrl.isNullOrBlank()) append("Ảnh/Link chứng từ: ${invoice.paymentProofUrl}\n")
                     append("⚠️ Vui lòng kiểm tra sao kê ngân hàng rồi bấm Xác nhận thu tiền để chốt PAID.")
                 }
+                ImageLoader.load(ivPaymentProof, invoice.paymentProofUrl, hideOnFailure = true)
             } else {
                 cardPaymentProof.visibility = View.GONE
+                ivPaymentProof.visibility = View.GONE
             }
 
             tvTotalAmount.text = CurrencyUtils.formatVND(invoice.totalAmount)

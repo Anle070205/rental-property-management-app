@@ -102,9 +102,9 @@ class MonthlyRevenueChartView @JvmOverloads constructor(
             barRect.set(left2, baselineY - collectedH, left2 + barWidth, baselineY)
             canvas.drawRoundRect(barRect, 6f, 6f, collectedPaint)
 
-            // Value label above tallest bar
-            val topY = (baselineY - maxOf(billedH, collectedH) - 10f).coerceAtLeast(24f)
-            canvas.drawText(shortMillion(item.totalCollected), centerX, topY, valuePaint)
+            // Value label centered above collected bar to avoid misleading placement
+            val collectedTopY = (baselineY - collectedH - 10f).coerceAtLeast(24f)
+            canvas.drawText(shortMillion(item.totalCollected), left2 + barWidth / 2f, collectedTopY, valuePaint)
 
             // Month caption
             canvas.drawText(item.label, centerX, h - 12f, labelPaint)

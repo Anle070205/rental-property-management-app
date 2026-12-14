@@ -158,6 +158,16 @@ class AdminViewModel : ViewModel() {
         _broadcastDetail.value = repo.updateBroadcast(id, req)
     }
 
+    fun updateAndSendBroadcast(id: Long, req: AdminBroadcastRequest) = viewModelScope.launch {
+        _broadcastDetail.value = Resource.Loading()
+        val updated = repo.updateBroadcast(id, req)
+        if (updated is Resource.Success) {
+            _broadcastDetail.value = repo.sendBroadcast(id)
+        } else {
+            _broadcastDetail.value = updated
+        }
+    }
+
     fun sendBroadcast(id: Long) = viewModelScope.launch {
         _broadcastDetail.value = Resource.Loading()
         _broadcastDetail.value = repo.sendBroadcast(id)

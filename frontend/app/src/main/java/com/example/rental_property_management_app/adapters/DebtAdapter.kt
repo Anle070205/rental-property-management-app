@@ -15,7 +15,8 @@ import com.example.rental_property_management_app.utils.CurrencyUtils
 class DebtAdapter(
     private val onViewInvoiceClick: (RoomTenantDebtResponse) -> Unit,
     private val onViewHistoryClick: (RoomTenantDebtResponse) -> Unit,
-    private val onContactClick: (RoomTenantDebtResponse) -> Unit
+    private val onContactClick: (RoomTenantDebtResponse) -> Unit,
+    private val onRemindClick: (RoomTenantDebtResponse) -> Unit
 ) : ListAdapter<RoomTenantDebtResponse, DebtAdapter.DebtViewHolder>(DebtDiffCallback()) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): DebtViewHolder {
@@ -59,16 +60,18 @@ class DebtAdapter(
                         ContextCompat.getColor(ctx, if (isSevere) R.color.invoice_overdue_bg else R.color.invoice_unpaid_bg)
                     )
                 } else {
-                    tvOverdueBadge.text = "Chưa quá hạn"
+                    tvOverdueBadge.text = "Trong hạn"
                     tvOverdueBadge.setTextColor(ContextCompat.getColor(ctx, R.color.invoice_partial))
                     tvOverdueBadge.backgroundTintList = ColorStateList.valueOf(
                         ContextCompat.getColor(ctx, R.color.invoice_partial_bg)
                     )
                 }
 
+                btnRemindOne.isEnabled = item.tenantId != null
                 btnViewInvoice.setOnClickListener { onViewInvoiceClick(item) }
                 btnViewHistory.setOnClickListener { onViewHistoryClick(item) }
                 btnContactTenant.setOnClickListener { onContactClick(item) }
+                btnRemindOne.setOnClickListener { onRemindClick(item) }
             }
         }
     }

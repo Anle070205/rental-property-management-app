@@ -1,5 +1,6 @@
 package com.example.rental_property_management_app.models
 
+import com.example.rental_property_management_app.R
 import com.google.gson.annotations.SerializedName
 import java.math.BigDecimal
 
@@ -17,23 +18,28 @@ enum class RoomStatus {
     EXPIRING_SOON,    // Sắp hết hạn (EXPIRING)
     
     @SerializedName("NEEDS_ATTENTION")
-    NEEDS_ATTENTION;  // Cần chú ý (ATTENTION)
-    
+    NEEDS_ATTENTION,  // Cần chú ý (ATTENTION)
+
+    @SerializedName("MAINTENANCE")
+    MAINTENANCE;      // Đang bảo trì
+
     fun getDisplayName(): String {
         return when (this) {
             VACANT -> "Còn trống"
             OCCUPIED -> "Đang thuê"
             EXPIRING_SOON -> "Sắp hết hạn"
             NEEDS_ATTENTION -> "Cần chú ý"
+            MAINTENANCE -> "Đang bảo trì"
         }
     }
-    
+
     fun getColorResId(): Int {
         return when (this) {
-            VACANT -> android.R.color.holo_green_dark
-            OCCUPIED -> android.R.color.holo_blue_dark
-            EXPIRING_SOON -> android.R.color.holo_orange_dark
-            NEEDS_ATTENTION -> android.R.color.holo_red_dark
+            VACANT -> R.color.status_vacant
+            OCCUPIED -> R.color.status_occupied
+            EXPIRING_SOON -> R.color.status_expiring_soon
+            NEEDS_ATTENTION -> R.color.status_needs_attention
+            MAINTENANCE -> R.color.status_maintenance
         }
     }
 }

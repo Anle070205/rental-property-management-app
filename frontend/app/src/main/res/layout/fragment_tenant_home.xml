@@ -14,7 +14,7 @@
         android:orientation="vertical"
         android:padding="16dp">
 
-        <!-- Figma 34:23697 Top Header (Purple Avatar #EEE9F8 + Name + Notification Button) -->
+        <!-- Figma 104:6 Header -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -98,7 +98,7 @@
             android:text="@string/rc_retry"
             android:visibility="gone" />
 
-        <!-- Active Room Card (Figma 34:23715) -->
+        <!-- Active Room & Contract Card (Figma 104:6) -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -134,7 +134,17 @@
                         android:textColor="@color/rc_ink"
                         android:textSize="22sp"
                         android:textStyle="bold"
-                        tools:text="P.305 · Tầng 3" />
+                        tools:text="P.305" />
+
+                    <TextView
+                        android:id="@+id/tvPropertyContract"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="3dp"
+                        android:textColor="@color/rc_muted"
+                        android:textSize="12sp"
+                        android:visibility="gone"
+                        tools:text="Nhà trọ An Phúc • Hết hạn HĐ: 31/12/2026" />
                 </LinearLayout>
 
                 <TextView
@@ -185,7 +195,7 @@
                 app:icon="@drawable/ic_description" />
         </LinearLayout>
 
-        <!-- Payment Hero Card (Figma 34:23729) -->
+        <!-- Current Month Bill & Breakdown Hero Card -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -209,6 +219,7 @@
                     android:textSize="12sp" />
 
                 <TextView
+                    android:id="@+id/tvInvoiceMonthBadge"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:background="@drawable/rc_badge"
@@ -239,17 +250,105 @@
                 android:textSize="12sp"
                 tools:text="Hạn thanh toán: 05/10/2026" />
 
+            <LinearLayout
+                android:id="@+id/llFeeBreakdown"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/rc_soft_banner"
+                android:orientation="vertical"
+                android:padding="10dp"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Tiền phòng"
+                        android:textColor="@color/rc_muted"
+                        android:textSize="12sp" />
+
+                    <TextView
+                        android:id="@+id/tvRentBreakdown"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textColor="@color/rc_ink"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Điện, nước &amp; dịch vụ"
+                        android:textColor="@color/rc_muted"
+                        android:textSize="12sp" />
+
+                    <TextView
+                        android:id="@+id/tvUtilityBreakdown"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textColor="@color/rc_ink"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Nợ cũ &amp; phí khác"
+                        android:textColor="@color/rc_muted"
+                        android:textSize="12sp" />
+
+                    <TextView
+                        android:id="@+id/tvDebtBreakdown"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textColor="@color/rc_danger"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+            </LinearLayout>
+
             <com.google.android.material.button.MaterialButton
-                android:id="@+id/invoices"
+                android:id="@+id/btnPayNow"
                 style="@style/RoomCare.Button"
                 android:layout_width="match_parent"
                 android:layout_height="50dp"
                 android:layout_marginTop="14dp"
+                android:text="@string/rc_pay_now"
+                app:icon="@drawable/ic_qr_code" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/invoices"
+                style="@style/RoomCare.Button.Secondary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
                 android:text="@string/rc_home_view_invoices"
-                app:icon="@drawable/ic_card" />
+                app:icon="@drawable/ic_receipt" />
         </LinearLayout>
 
-        <!-- Updates Section (Figma 34:23750) -->
+        <!-- Updates Section -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -267,6 +366,13 @@
             android:orientation="vertical"
             android:padding="12dp">
 
+            <LinearLayout
+                android:id="@+id/llRecentUpdates"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone" />
+
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/notifications"
                 style="@style/RoomCare.Button.Secondary"
@@ -276,7 +382,7 @@
                 app:icon="@drawable/rc_bell" />
         </LinearLayout>
 
-        <!-- Quick Actions Section (Figma 34:23770) -->
+        <!-- Quick Actions Section -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -293,11 +399,24 @@
             android:orientation="horizontal">
 
             <com.google.android.material.button.MaterialButton
-                android:id="@+id/incidents"
+                android:id="@+id/btnDebts"
                 style="@style/RoomCare.Button.Secondary"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="4dp"
+                android:layout_weight="1"
+                android:minHeight="70dp"
+                android:text="Công nợ"
+                android:textSize="11sp"
+                app:icon="@drawable/ic_money"
+                app:iconGravity="top" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/incidents"
+                style="@style/RoomCare.Button.Secondary"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="4dp"
                 android:layout_weight="1"
                 android:minHeight="70dp"
                 android:text="@string/rc_incidents"
@@ -310,12 +429,32 @@
                 style="@style/RoomCare.Button.Secondary"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginHorizontal="4dp"
+                android:layout_marginStart="4dp"
                 android:layout_weight="1"
                 android:minHeight="70dp"
                 android:text="@string/rc_home_contract"
                 android:textSize="11sp"
                 app:icon="@drawable/ic_description"
+                app:iconGravity="top" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnPaymentHistory"
+                style="@style/RoomCare.Button.Secondary"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="4dp"
+                android:layout_weight="1"
+                android:minHeight="66dp"
+                android:text="Lịch sử TT"
+                android:textSize="11sp"
+                app:icon="@drawable/ic_receipt"
                 app:iconGravity="top" />
 
             <com.google.android.material.button.MaterialButton
@@ -325,21 +464,40 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="4dp"
                 android:layout_weight="1"
-                android:minHeight="70dp"
+                android:minHeight="66dp"
                 android:text="@string/rc_tenant_tab_profile"
                 android:textSize="11sp"
                 app:icon="@drawable/ic_person"
                 app:iconGravity="top" />
         </LinearLayout>
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnGuestStays"
-            style="@style/RoomCare.Button.Secondary"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="Khách lưu trú (Quét CCCD)"
-            app:icon="@drawable/ic_qr_code" />
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnQuickGuestScan"
+                style="@style/RoomCare.Button.Tonal"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="4dp"
+                android:layout_weight="1"
+                android:text="Quét CCCD khách"
+                android:textSize="12sp"
+                app:icon="@drawable/ic_qr_code" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnGuestStays"
+                style="@style/RoomCare.Button.Secondary"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                android:layout_weight="1"
+                android:text="DS khách qua đêm"
+                android:textSize="12sp" />
+        </LinearLayout>
 
         <TextView
             android:id="@+id/sample"
@@ -347,6 +505,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
             android:text="@string/rc_tenant_sample"
-            android:textAppearance="@style/RoomCare.Caption" />
+            android:textAppearance="@style/RoomCare.Caption"
+            android:visibility="gone" />
     </LinearLayout>
 </ScrollView>

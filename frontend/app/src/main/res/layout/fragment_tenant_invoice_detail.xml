@@ -219,10 +219,20 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:layout_marginBottom="16dp"
                 android:text="Gửi minh chứng chuyển khoản"
                 android:visibility="gone"
                 app:icon="@drawable/ic_check" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnDownloadReceiptPdf"
+                style="@style/RoomCare.Button.Secondary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:layout_marginBottom="16dp"
+                android:text="@string/rc_download_receipt"
+                android:visibility="gone"
+                app:icon="@drawable/ic_receipt" />
         </LinearLayout>
     </ScrollView>
 

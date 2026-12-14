@@ -123,6 +123,7 @@ class TenantMarketplaceRoomDetailFragment : Fragment() {
                 RoomStatus.OCCUPIED -> R.color.rc_brand to R.drawable.rc_badge
                 RoomStatus.EXPIRING_SOON -> R.color.warning to R.drawable.rc_badge_warning
                 RoomStatus.NEEDS_ATTENTION -> R.color.rc_danger to R.drawable.rc_icon_box_danger
+                RoomStatus.MAINTENANCE -> R.color.status_maintenance to R.drawable.rc_badge_warning
             }
             tvStatus.setTextColor(ContextCompat.getColor(ctx, statusFg))
             tvStatus.setBackgroundResource(statusBg)
@@ -136,7 +137,7 @@ class TenantMarketplaceRoomDetailFragment : Fragment() {
             progressHealth.progress = room.healthScore
             val (hsFg, hsBg) = when {
                 room.healthScore >= 80 -> R.color.health_good to R.drawable.rc_badge_success
-                room.healthScore >= 50 -> R.color.health_warning to R.drawable.rc_badge_warning
+                room.healthScore >= 60 -> R.color.health_warning to R.drawable.rc_badge_warning
                 else -> R.color.health_risk to R.drawable.rc_icon_box_danger
             }
             val hsColor = ContextCompat.getColor(ctx, hsFg)

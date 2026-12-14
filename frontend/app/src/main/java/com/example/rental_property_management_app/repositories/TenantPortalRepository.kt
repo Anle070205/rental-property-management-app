@@ -60,4 +60,8 @@ class TenantPortalRepository {
             if (Constants.USE_MOCK_TENANT_DATA) MockData.fillDashboard(dashboard) else dashboard
         }
     }
+
+    suspend fun debts() = apiResult({ api.tenantDebts() }) { it.data }
+
+    suspend fun utilities() = apiResult({ api.tenantUtilities() }) { it.data ?: emptyList() }
 }

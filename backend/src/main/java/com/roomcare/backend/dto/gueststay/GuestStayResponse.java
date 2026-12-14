@@ -28,10 +28,39 @@ public record GuestStayResponse(
         LocalDateTime retentionUntil,
         LocalDateTime createdAt,
         LocalDateTime updatedAt,
-        String legalDisclaimer
+        String legalDisclaimer,
+        String frontImageUrl,
+        String backImageUrl,
+        boolean chipVerified,
+        String guestAddress
 ) {
     private static final String DISCLAIMER =
             "Thông báo nội bộ RoomCare gửi chủ nhà trọ; không thay thế thủ tục đăng ký tạm trú với cơ quan chức năng.";
+
+    public GuestStayResponse(
+            Long id, Long tenantId, String tenantName, Long roomId, String roomCode, String propertyName,
+            String guestFullName, String maskedIdentityNumber, LocalDate guestDateOfBirth, String guestGender,
+            String guestPhone, GuestStay.Relationship relationship, LocalDateTime stayStartAt, LocalDateTime stayEndAt,
+            String note, boolean consentConfirmed, boolean qrVerified, GuestStay.Status status, String landlordNote,
+            LocalDateTime retentionUntil, LocalDateTime createdAt, LocalDateTime updatedAt, String legalDisclaimer) {
+        this(id, tenantId, tenantName, roomId, roomCode, propertyName, guestFullName, maskedIdentityNumber,
+                guestDateOfBirth, guestGender, guestPhone, relationship, stayStartAt, stayEndAt, note,
+                consentConfirmed, qrVerified, status, landlordNote, retentionUntil, createdAt, updatedAt,
+                legalDisclaimer, null, null, false, null);
+    }
+
+    public GuestStayResponse(
+            Long id, Long tenantId, String tenantName, Long roomId, String roomCode, String propertyName,
+            String guestFullName, String maskedIdentityNumber, LocalDate guestDateOfBirth, String guestGender,
+            String guestPhone, GuestStay.Relationship relationship, LocalDateTime stayStartAt, LocalDateTime stayEndAt,
+            String note, boolean consentConfirmed, boolean qrVerified, GuestStay.Status status, String landlordNote,
+            LocalDateTime retentionUntil, LocalDateTime createdAt, LocalDateTime updatedAt, String legalDisclaimer,
+            String frontImageUrl, String backImageUrl) {
+        this(id, tenantId, tenantName, roomId, roomCode, propertyName, guestFullName, maskedIdentityNumber,
+                guestDateOfBirth, guestGender, guestPhone, relationship, stayStartAt, stayEndAt, note,
+                consentConfirmed, qrVerified, status, landlordNote, retentionUntil, createdAt, updatedAt,
+                legalDisclaimer, frontImageUrl, backImageUrl, false, null);
+    }
 
     public static GuestStayResponse from(GuestStay entity) {
         return new GuestStayResponse(
@@ -61,7 +90,11 @@ public record GuestStayResponse(
                 entity.getRetentionUntil(),
                 entity.getCreatedAt(),
                 entity.getUpdatedAt(),
-                DISCLAIMER
+                DISCLAIMER,
+                entity.getFrontImageUrl(),
+                entity.getBackImageUrl(),
+                Boolean.TRUE.equals(entity.getChipVerified()),
+                entity.getGuestAddress()
         );
     }
 

@@ -11,6 +11,7 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
+import androidx.appcompat.app.AlertDialog
 import com.example.rental_property_management_app.databinding.FragmentAdminAccountFormBinding
 import com.example.rental_property_management_app.models.AdminCreateAccountRequest
 import com.example.rental_property_management_app.models.AdminLandlordItem
@@ -18,6 +19,7 @@ import com.example.rental_property_management_app.models.AdminPropertyItem
 import com.example.rental_property_management_app.models.AdminUpdateAccountRequest
 import com.example.rental_property_management_app.utils.AdminUiHelper
 import com.example.rental_property_management_app.utils.Resource
+import com.example.rental_property_management_app.utils.ValidationUtils
 import com.example.rental_property_management_app.utils.showSnackbar
 import com.example.rental_property_management_app.viewmodels.AdminViewModel
 import kotlinx.coroutines.launch
@@ -90,8 +92,16 @@ class AdminAccountFormFragment : Fragment() {
         val role = roles[binding.spRole.selectedItemPosition]
         val isActive = binding.spStatus.selectedItemPosition == 0
 
-        if (fullName.isBlank() || email.isBlank()) {
-            view?.showSnackbar("Vui lòng nhập đầy đủ họ tên và email")
+        if (fullName.isBlank()) {
+            view?.showSnackbar("Vui lòng nhập họ và tên")
+            return
+        }
+        if (!ValidationUtils.isValidEmail(email)) {
+            view?.showSnackbar("Email không đúng định dạng hợp lệ")
+            return
+        }
+        if (phone != null && !ValidationUtils.isValidPhone(phone)) {
+            view?.showSnackbar("Số điện thoại Việt Nam không hợp lệ")
             return
         }
 
@@ -174,14 +184,38 @@ class AdminAccountFormFragment : Fragment() {
                         binding.btnSubmit.isEnabled = true
                         val created = res.data
                         viewModel.resetAccountAction()
-                        AdminUiHelper.showConfirmDialog(
-                            context = requireContext(),
-                            title = if (isEdit) "Cập nhật thành công" else "Tạo tài khoản thành công",
-                            message = "${created?.fullName ?: ""}\n${created?.accountCode ?: ""} / ${created?.role ?: ""}\n${created?.noteMessage ?: ""}",
-                            confirmText = "Về danh sách tài khoản",
-                            cancelText = "Đóng"
-                        ) {
-                            findNavController().navigateUp()
+                        if (isEdit) {
+                            AdminUiHelper.showConfirmDialog(
+                                context = requireContext(),
+                                title = "Cập nhật thành công",
+                                message = "${created?.fullName ?: ""}\n${created?.accountCode ?: ""} / ${created?.role ?: ""}\n${created?.noteMessage ?: ""}",
+                                confirmText = "Về danh sách tài khoản",
+                                cancelText = "Đóng"
+                            ) {
+                                findNavController().navigateUp()
+                            }
+                        } else {
+                            AlertDialog.Builder(requireContext())
+                                .setTitle("Tạo tài khoản thành công")
+                                .setMessage(
+                                    buildString {
+                                        append("${created?.fullName ?: ""} (${created?.role ?: ""})\n")
+                                        append("Mã TK: ${created?.accountCode ?: "-"}\n")
+                                        created?.noteMessage?.takeIf { it.isNotBlank() }?.let { append("\n$it") }
+                                    }
+                                )
+                                .setPositiveButton("Về danh sách tài khoản") { _, _ ->
+                                    findNavController().navigateUp()
+                                }
+                                .setNegativeButton("Thêm tài khoản khác") { _, _ ->
+                                    binding.etFullName.setText("")
+                                    binding.etEmail.setText("")
+                                    binding.etPhone.setText("")
+                                    binding.etPassword.setText("")
+                                    binding.etFullName.requestFocus()
+                                }
+                                .setCancelable(false)
+                                .show()
                         }
                     }
                     is Resource.Error -> {

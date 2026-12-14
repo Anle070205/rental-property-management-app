@@ -168,8 +168,10 @@ class LandlordHomeFragment : Fragment() {
     private fun bindDashboard(data: LandlordDashboardResponse) {
         binding.apply {
             tvTotalRooms.text = data.totalRooms.toString()
+            tvOccupancyRate.text = String.format("Lấp đầy: %.0f%%", data.occupancyRate)
             tvOccupiedRooms.text = data.occupiedRooms.toString()
             tvVacantRooms.text = data.vacantRooms.toString()
+            tvMaintenanceRooms.text = "Bảo trì: ${data.maintenanceRooms}"
             tvExpiringRooms.text = "Sắp hết hạn: ${data.expiringSoonRooms}"
             tvIssueRooms.text = "Cần chú ý: ${data.issueRooms}"
             tvAvgHealthScore.text = "Health: ${data.averageHealthScore}/100"
@@ -178,6 +180,9 @@ class LandlordHomeFragment : Fragment() {
             tvTotalRevenue.text = CurrencyUtils.formatVND(data.totalRevenue)
             tvCollectedAmount.text = CurrencyUtils.formatVND(data.collectedAmount)
             tvUncollectedAmount.text = CurrencyUtils.formatVND(data.uncollectedAmount)
+            tvTotalDebt.text = "Tổng nợ: ${CurrencyUtils.formatVND(data.totalDebt)}"
+            tvOverdueInvoices.text = "${data.overdueInvoiceCount} HĐ quá hạn"
+            tvLowHealthCount.text = "${data.lowHealthScoreRooms} phòng HS thấp"
             tvCollectionRate.text = String.format("Tỷ lệ thu: %.1f%%", data.collectionRate)
             progressCollectionRate.progress = data.collectionRate.toInt().coerceIn(0, 100)
 
@@ -230,7 +235,7 @@ class LandlordHomeFragment : Fragment() {
                 layoutParams = lp
                 setOnClickListener {
                     val bundle = Bundle().apply { putLong("roomId", item.roomId) }
-                    findNavController().navigate(R.id.healthScoreFragment, bundle)
+                    findNavController().navigate(R.id.roomHealthScoreDetailFragment, bundle)
                 }
             }
 

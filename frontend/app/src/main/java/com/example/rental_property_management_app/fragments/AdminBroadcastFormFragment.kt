@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
@@ -85,9 +86,10 @@ class AdminBroadcastFormFragment : Fragment() {
         val req = AdminBroadcastRequest(title, content, selectedAudience)
         submittedAction = if (sendNow) "SENT" else "DRAFT"
         if (isEdit) {
-            viewModel.updateBroadcast(editBroadcastId, req)
             if (sendNow) {
-                viewModel.sendBroadcast(editBroadcastId)
+                viewModel.updateAndSendBroadcast(editBroadcastId, req)
+            } else {
+                viewModel.updateBroadcast(editBroadcastId, req)
             }
         } else {
             viewModel.createBroadcast(req, sendNow)
@@ -139,6 +141,19 @@ class AdminBroadcastFormFragment : Fragment() {
                             binding.etContent.setText(b.content)
                             selectedAudience = b.targetAudience
                             updateAudienceText()
+
+                            val isSent = b.status == "SENT"
+                            binding.etTitle.isEnabled = !isSent
+                            binding.etContent.isEnabled = !isSent
+                            binding.btnPickAudience.isEnabled = !isSent
+                            binding.btnSaveDraft.isVisible = !isSent
+                            binding.btnSendNow.isVisible = !isSent
+                            if (isSent) {
+                                binding.tvFormTitle.text = "Thông báo đã phát hành"
+                                binding.tvFormSub.text = "Thông báo ĐÃ GỬI — chỉ xem để lưu lịch sử, không thể chỉnh sửa"
+                                binding.tvRecipientPreview.text =
+                                    "Đã gửi tới ${b.recipientCount} tài khoản lúc ${AdminUiHelper.formatDateTimeShort(b.sentAt)}"
+                            }
                         } else if (submittedAction != null) {
                             val act = submittedAction
                             submittedAction = null

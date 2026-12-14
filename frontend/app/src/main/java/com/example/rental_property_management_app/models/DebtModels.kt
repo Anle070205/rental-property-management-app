@@ -92,6 +92,57 @@ data class DebtSummaryResponse(
     @SerializedName("roomsWithDebtCount")
     val roomsWithDebtCount: Int,
 
+    @SerializedName("overdueDebtAmount")
+    val overdueDebtAmount: BigDecimal = BigDecimal.ZERO,
+
+    @SerializedName("overdueTenantCount")
+    val overdueTenantCount: Int = 0,
+
+    @SerializedName("currentMonthDebtAmount")
+    val currentMonthDebtAmount: BigDecimal = BigDecimal.ZERO,
+
+    @SerializedName("currentMonthTenantCount")
+    val currentMonthTenantCount: Int = 0,
+
+    @SerializedName("collectedThisMonthAmount")
+    val collectedThisMonthAmount: BigDecimal = BigDecimal.ZERO,
+
+    @SerializedName("collectionRatePercent")
+    val collectionRatePercent: Double = 0.0,
+
     @SerializedName("items")
     val items: List<RoomTenantDebtResponse> = emptyList()
+)
+
+data class RemindDebtRequest(
+    @SerializedName("tenantIds")
+    val tenantIds: List<Long>? = null,
+
+    @SerializedName("customMessage")
+    val customMessage: String? = null
+)
+
+data class RemindDebtResponse(
+    @SerializedName("notifiedCount")
+    val notifiedCount: Int,
+
+    @SerializedName("skippedCount")
+    val skippedCount: Int,
+
+    @SerializedName("notifiedTenants")
+    val notifiedTenants: List<String> = emptyList(),
+
+    @SerializedName("message")
+    val message: String
+)
+
+data class DebtExportResponse(
+    @SerializedName("filename")
+    val filename: String,
+
+    @SerializedName("csvContent")
+    val csvContent: String,
+
+    @SerializedName("generatedAt")
+    val generatedAt: String
 )

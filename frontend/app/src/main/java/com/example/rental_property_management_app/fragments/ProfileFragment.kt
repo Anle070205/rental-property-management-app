@@ -37,7 +37,8 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         _binding = FragmentProfileBinding.bind(view)
-        if (com.example.rental_property_management_app.RoomCareApplication.prefsManager.getUserRole() != "TENANT") {
+        val role = com.example.rental_property_management_app.RoomCareApplication.prefsManager.getUserRole()
+        if (role != "TENANT" && role != "LANDLORD") {
             binding.toolbar.setNavigationIcon(R.drawable.ic_arrow_back)
             binding.toolbar.setNavigationOnClickListener { findNavController().navigateUp() }
         }
@@ -82,7 +83,11 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
                     binding.email.text = it.email?.takeIf { e -> e.isNotBlank() }
                         ?.let { e -> if (it.emailVerified) "$e (Đã xác thực)" else e }
                         ?: getString(R.string.rc_not_linked_email)
-                    binding.role.text = getString(if (it.role == "LANDLORD") R.string.rc_landlord else R.string.rc_tenant)
+                    binding.role.text = when (it.role) {
+                        "ADMIN" -> getString(R.string.rc_admin)
+                        "LANDLORD" -> getString(R.string.rc_landlord)
+                        else -> getString(R.string.rc_tenant)
+                    }
                 }
             }
         }
@@ -106,7 +111,7 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
                     }
                 } else if (result is Resource.Error) {
                     pendingReloginAfterPasswordChange = false
-                    Snackbar.make(view, result.message ?: getString(R.string.rc_saved), Snackbar.LENGTH_LONG).show()
+                    Snackbar.make(view, result.message ?: getString(R.string.error_server), Snackbar.LENGTH_LONG).show()
                     profile.consumeMutation()
                 }
             }

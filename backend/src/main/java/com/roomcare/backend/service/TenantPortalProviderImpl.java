@@ -1,12 +1,15 @@
 package com.roomcare.backend.service;
 
+import com.roomcare.backend.dto.debt.DebtHistoryItemResponse;
 import com.roomcare.backend.dto.roommate.RoommateResponse;
 import com.roomcare.backend.dto.tenant.MyContractResponse;
 import com.roomcare.backend.dto.tenant.MyRoomResponse;
 import com.roomcare.backend.dto.tenant.SubmitPaymentProofRequest;
+import com.roomcare.backend.dto.tenant.TenantDebtResponse;
 import com.roomcare.backend.dto.tenant.TenantInvoiceResponse;
 import com.roomcare.backend.dto.tenant.TenantPaymentInfoResponse;
 import com.roomcare.backend.dto.tenant.TenantPaymentResponse;
+import com.roomcare.backend.dto.utility.UtilityRecordResponse;
 import com.roomcare.backend.entity.BookingRequest;
 import com.roomcare.backend.entity.Contract;
 import com.roomcare.backend.entity.ContractStatus;
@@ -18,15 +21,25 @@ import com.roomcare.backend.entity.Room;
 import com.roomcare.backend.entity.RoomStatus;
 import com.roomcare.backend.entity.Roommate;
 import com.roomcare.backend.entity.Tenant;
+import com.roomcare.backend.entity.UtilityRecord;
 import com.roomcare.backend.repository.BookingRequestRepository;
 import com.roomcare.backend.repository.ContractRepository;
 import com.roomcare.backend.repository.InvoiceRepository;
 import com.roomcare.backend.repository.PaymentRepository;
 import com.roomcare.backend.repository.RoomRepository;
 import com.roomcare.backend.repository.RoommateRepository;
+import com.roomcare.backend.repository.UtilityRecordRepository;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -56,6 +69,9 @@ public class TenantPortalProviderImpl implements TenantPortalProvider {
 
     @Autowired(required = false)
     private RoommateRepository roommateRepository;
+
+    @Autowired(required = false)
+    private UtilityRecordRepository utilityRecordRepository;
 
     @Override
     public Optional<MyRoomResponse> room(Tenant tenant) {
@@ -287,9 +303,12 @@ public class TenantPortalProviderImpl implements TenantPortalProvider {
                 .filter(inv -> inv.remainingAmount().compareTo(BigDecimal.ZERO) > 0)
                 .map(inv -> {
                     String transferContent = "ROOMCARE " + inv.invoiceCode();
-                    String payload = "ROOMCARE|BANK:VCB|ACC:" + DEFAULT_BANK_ACCOUNT
-                            + "|AMT:" + inv.remainingAmount().toPlainString()
-                            + "|MSG:" + transferContent;
+                    String payload = buildVietQrPayload(
+                            "970436", // Vietcombank BIN
+                            DEFAULT_BANK_ACCOUNT,
+                            inv.remainingAmount(),
+                            transferContent
+                    );
                     return new TenantPaymentInfoResponse(
                             DEFAULT_BANK_NAME,
                             DEFAULT_BANK_ACCOUNT,
@@ -298,6 +317,49 @@ public class TenantPortalProviderImpl implements TenantPortalProvider {
                             payload
                     );
                 });
+    }
+
+    private String buildVietQrPayload(String bankBin, String accountNo, BigDecimal amount, String message) {
+        String guid = emvTlv("00", "A000000727");
+        String bankInfo = emvTlv("00", bankBin) + emvTlv("01", accountNo);
+        String beneficiary = emvTlv("01", bankInfo);
+        String serviceCode = emvTlv("02", "QRIBFTTA");
+        String merchantInfo = emvTlv("38", guid + beneficiary + serviceCode);
+
+        String cleanAmount = amount.max(BigDecimal.ZERO).setScale(0, RoundingMode.HALF_UP).toPlainString();
+        String safePurpose = message == null ? "ROOMCARE" : message.replaceAll("[^A-Za-z0-9 \\-_]", "");
+        if (safePurpose.length() > 50) safePurpose = safePurpose.substring(0, 50);
+
+        String additionalData = emvTlv("62", emvTlv("08", safePurpose));
+        String body = emvTlv("00", "01")
+                + emvTlv("01", "12")
+                + merchantInfo
+                + emvTlv("53", "704")
+                + emvTlv("54", cleanAmount)
+                + emvTlv("58", "VN")
+                + additionalData
+                + "6304";
+        return body + crc16Ccitt(body);
+    }
+
+    private String emvTlv(String tag, String value) {
+        String len = String.format("%02d", value.length());
+        return tag + len + value;
+    }
+
+    private String crc16Ccitt(String input) {
+        int crc = 0xFFFF;
+        for (byte b : input.getBytes(StandardCharsets.UTF_8)) {
+            crc ^= (b & 0xFF) << 8;
+            for (int i = 0; i < 8; i++) {
+                if ((crc & 0x8000) != 0) {
+                    crc = (crc << 1) ^ 0x1021;
+                } else {
+                    crc <<= 1;
+                }
+            }
+        }
+        return String.format("%04X", crc & 0xFFFF);
     }
 
     @Override
@@ -503,6 +565,167 @@ public class TenantPortalProviderImpl implements TenantPortalProvider {
             );
         }
         return Optional.of(mapInvoice(saved));
+    }
+
+    @Override
+    public Optional<TenantDebtResponse> debt(Tenant tenant) {
+        List<Invoice> visible = invoiceRepository
+                .findByTenantIdOrderByBillingMonthDescCreatedAtDesc(tenant.getId())
+                .stream()
+                .filter(this::isVisibleToTenant)
+                .collect(Collectors.toList());
+        if (visible.isEmpty()) {
+            return Optional.of(new TenantDebtResponse(
+                    BigDecimal.ZERO, 0, 0L,
+                    BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO,
+                    List.of(), List.of()
+            ));
+        }
+
+        LocalDate today = LocalDate.now();
+        DateTimeFormatter dtFmt = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+        BigDecimal totalDebt = BigDecimal.ZERO;
+        BigDecimal roomRentDebt = BigDecimal.ZERO;
+        BigDecimal utilityServiceDebt = BigDecimal.ZERO;
+        BigDecimal previousDebtSum = BigDecimal.ZERO;
+        int overdueCount = 0;
+        long maxDaysOverdue = 0L;
+
+        List<TenantInvoiceResponse> unpaidInvoices = new ArrayList<>();
+        record RawEvt(String type, String ref, String month, BigDecimal delta, LocalDateTime at, String desc) {}
+        List<RawEvt> rawEvents = new ArrayList<>();
+
+        for (Invoice inv : visible) {
+            BigDecimal rem = inv.getRemainingAmount() != null ? inv.getRemainingAmount() : BigDecimal.ZERO;
+            if (rem.compareTo(BigDecimal.ZERO) > 0) {
+                unpaidInvoices.add(mapInvoice(inv));
+                totalDebt = totalDebt.add(rem);
+                if (inv.getDueDate() != null && inv.getDueDate().isBefore(today)) {
+                    overdueCount++;
+                    long d = ChronoUnit.DAYS.between(inv.getDueDate(), today);
+                    if (d > maxDaysOverdue) maxDaysOverdue = d;
+                }
+                BigDecimal rentPart = inv.getRoomRent() != null ? inv.getRoomRent() : BigDecimal.ZERO;
+                BigDecimal utilPart = BigDecimal.ZERO
+                        .add(inv.getElectricityAmount() != null ? inv.getElectricityAmount() : BigDecimal.ZERO)
+                        .add(inv.getWaterAmount() != null ? inv.getWaterAmount() : BigDecimal.ZERO)
+                        .add(inv.getInternetAmount() != null ? inv.getInternetAmount() : BigDecimal.ZERO)
+                        .add(inv.getGarbageFee() != null ? inv.getGarbageFee() : BigDecimal.ZERO)
+                        .add(inv.getServiceAmount() != null ? inv.getServiceAmount() : BigDecimal.ZERO)
+                        .add(inv.getOtherFees() != null ? inv.getOtherFees() : BigDecimal.ZERO);
+                BigDecimal prevPart = inv.getPreviousDebt() != null ? inv.getPreviousDebt() : BigDecimal.ZERO;
+                BigDecimal invTotal = inv.getTotalAmount() != null && inv.getTotalAmount().compareTo(BigDecimal.ZERO) > 0
+                        ? inv.getTotalAmount() : BigDecimal.ONE;
+                if (rem.compareTo(invTotal) >= 0) {
+                    roomRentDebt = roomRentDebt.add(rentPart);
+                    utilityServiceDebt = utilityServiceDebt.add(utilPart);
+                    previousDebtSum = previousDebtSum.add(prevPart);
+                } else {
+                    BigDecimal rRent = rentPart.multiply(rem).divide(invTotal, 0, RoundingMode.HALF_UP);
+                    BigDecimal rPrev = prevPart.multiply(rem).divide(invTotal, 0, RoundingMode.HALF_UP);
+                    BigDecimal rUtil = rem.subtract(rRent).subtract(rPrev).max(BigDecimal.ZERO);
+                    roomRentDebt = roomRentDebt.add(rRent);
+                    utilityServiceDebt = utilityServiceDebt.add(rUtil);
+                    previousDebtSum = previousDebtSum.add(rPrev);
+                }
+            }
+
+            LocalDateTime invAt = inv.getCreatedAt() != null
+                    ? inv.getCreatedAt()
+                    : LocalDate.parse(inv.getBillingMonth() + "-01").atStartOfDay();
+            rawEvents.add(new RawEvt(
+                    "INVOICE",
+                    inv.getInvoiceCode(),
+                    inv.getBillingMonth(),
+                    inv.getTotalAmount(),
+                    invAt,
+                    "Phát hành hóa đơn kỳ " + inv.getBillingMonth()
+            ));
+            for (Payment p : paymentRepository.findByInvoiceIdOrderByPaidAtDesc(inv.getId())) {
+                String methodVi = "BANK_TRANSFER".equals(p.getPaymentMethod().name()) ? "Chuyển khoản" : "Tiền mặt";
+                rawEvents.add(new RawEvt(
+                        "PAYMENT",
+                        p.getTransactionCode() != null ? p.getTransactionCode() : inv.getInvoiceCode(),
+                        inv.getBillingMonth(),
+                        p.getAmount().negate(),
+                        p.getPaidAt(),
+                        "Thanh toán (" + methodVi + ") hóa đơn kỳ " + inv.getBillingMonth()
+                ));
+            }
+        }
+
+        rawEvents.sort(Comparator.comparing(RawEvt::at));
+        BigDecimal running = BigDecimal.ZERO;
+        List<DebtHistoryItemResponse> history = new ArrayList<>();
+        for (RawEvt ev : rawEvents) {
+            running = running.add(ev.delta());
+            history.add(new DebtHistoryItemResponse(
+                    ev.type(),
+                    ev.ref(),
+                    ev.month(),
+                    ev.delta(),
+                    running,
+                    ev.at().format(dtFmt),
+                    ev.desc()
+            ));
+        }
+        Collections.reverse(history);
+
+        return Optional.of(new TenantDebtResponse(
+                totalDebt,
+                overdueCount,
+                maxDaysOverdue,
+                roomRentDebt,
+                utilityServiceDebt,
+                previousDebtSum,
+                unpaidInvoices,
+                history
+        ));
+    }
+
+    @Override
+    public List<UtilityRecordResponse> utilities(Tenant tenant) {
+        if (utilityRecordRepository == null) {
+            return List.of();
+        }
+        Optional<Room> roomOpt = findPrimaryContractForTenant(tenant)
+                .map(Contract::getRoom)
+                .or(() -> findActiveRoom(tenant));
+        if (roomOpt.isEmpty()) {
+            return List.of();
+        }
+        Room r = roomOpt.get();
+        return utilityRecordRepository.findByRoomIdOrderByBillingMonthDesc(r.getId())
+                .stream()
+                .map(u -> {
+                    UtilityRecordResponse res = new UtilityRecordResponse();
+                    res.setId(u.getId());
+                    res.setPropertyId(u.getProperty() != null ? u.getProperty().getId() : null);
+                    res.setPropertyName(u.getProperty() != null ? u.getProperty().getName() : null);
+                    res.setRoomId(r.getId());
+                    res.setRoomCode(r.getRoomCode());
+                    res.setBillingMonth(u.getBillingMonth());
+                    res.setPrevElectricIndex(u.getPrevElectricIndex());
+                    res.setCurrElectricIndex(u.getCurrElectricIndex());
+                    res.setElectricUsage(u.getElectricUsage());
+                    res.setElectricUnitPrice(u.getElectricUnitPrice());
+                    res.setElectricityAmount(u.getElectricityAmount());
+                    res.setPrevWaterIndex(u.getPrevWaterIndex());
+                    res.setCurrWaterIndex(u.getCurrWaterIndex());
+                    res.setWaterUsage(u.getWaterUsage());
+                    res.setWaterUnitPrice(u.getWaterUnitPrice());
+                    res.setWaterAmount(u.getWaterAmount());
+                    res.setInternetFee(u.getInternetFee());
+                    res.setServiceFee(u.getServiceFee());
+                    res.setTotalUtilityAmount(u.getTotalUtilityAmount());
+                    res.setAdjustment(Boolean.TRUE.equals(u.getIsAdjustment()));
+                    res.setAdjustmentReason(u.getAdjustmentReason());
+                    res.setNotes(u.getNotes());
+                    res.setCreatedAt(u.getCreatedAt());
+                    res.setUpdatedAt(u.getUpdatedAt());
+                    return res;
+                })
+                .collect(Collectors.toList());
     }
 
     private <T> Page<T> paginate(List<T> items, Pageable pageable) {

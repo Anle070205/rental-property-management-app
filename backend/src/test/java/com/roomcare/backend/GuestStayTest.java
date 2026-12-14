@@ -171,7 +171,7 @@ class GuestStayTest {
         LocalDateTime start = LocalDateTime.of(2026, 11, 21, 18, 0);
         LocalDateTime end = LocalDateTime.of(2026, 11, 22, 10, 0);
 
-        // 1. Tenant 1 creates guest stay for a friend (via CCCD QR)
+        // 1. Tenant 1 creates guest stay for a friend (via CCCD QR + NFC chip)
         CreateGuestStayRequest req = new CreateGuestStayRequest(
                 "Le Minh Khach",
                 "079200001234",
@@ -183,7 +183,11 @@ class GuestStayTest {
                 end,
                 "Ban den choi qua dem",
                 true,
-                true
+                true,
+                null,
+                null,
+                true,
+                "123 Le Loi, Q1, TP.HCM"
         );
 
         GuestStayResponse created = guestStayService.create(tenantUser1, req);
@@ -191,6 +195,8 @@ class GuestStayTest {
         assertEquals("079*****1234", created.maskedIdentityNumber());
         assertEquals(GuestStay.Status.PENDING, created.status());
         assertTrue(created.qrVerified());
+        assertTrue(created.chipVerified());
+        assertEquals("123 Le Loi, Q1, TP.HCM", created.guestAddress());
         assertEquals("P.305", created.roomCode());
         assertNotNull(created.legalDisclaimer());
 

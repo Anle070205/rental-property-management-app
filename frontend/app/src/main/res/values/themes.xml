@@ -2,17 +2,23 @@
 <resources>
     <!-- Base application theme -->
     <style name="Theme.Rentalpropertymanagementapp" parent="Theme.Material3.DayNight.NoActionBar">
+        <!-- RoomCare Typography (Inter) -->
+        <item name="android:fontFamily">@font/inter</item>
+        <item name="fontFamily">@font/inter</item>
+
         <!-- RoomCare Brand Teal Colors -->
         <item name="colorPrimary">@color/rc_brand</item>
         <item name="colorPrimaryVariant">@color/rc_brand_dark</item>
         <item name="colorOnPrimary">@color/white</item>
-        
+
         <!-- Secondary brand color -->
         <item name="colorSecondary">@color/rc_brand_light</item>
         <item name="colorSecondaryVariant">@color/rc_brand</item>
         <item name="colorOnSecondary">@color/white</item>
-        
-        <!-- Status bar color -->
-        <item name="android:statusBarColor">@color/rc_brand_dark</item>
+
+        <!-- Surfaces & Window -->
+        <item name="android:windowBackground">@color/rc_canvas</item>
+        <item name="colorSurface">@color/surface</item>
+        <item name="android:statusBarColor">@color/rc_canvas</item>
     </style>
 </resources>

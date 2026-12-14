@@ -74,8 +74,8 @@ public class TenantService {
             throw new RuntimeException("Số điện thoại đã được sử dụng");
         }
         
-        String normalizedId = request.getIdentityNumber().trim();
-        if (tenantRepository.existsByIdentityNumber(normalizedId)) {
+        String normalizedId = trimOrNull(request.getIdentityNumber());
+        if (normalizedId != null && tenantRepository.existsByIdentityNumber(normalizedId)) {
             throw new RuntimeException("Số CMND/CCCD đã được sử dụng");
         }
         
@@ -176,8 +176,8 @@ public class TenantService {
             }
         }
         
-        String normalizedId = request.getIdentityNumber().trim();
-        if (!tenant.getIdentityNumber().equals(normalizedId)) {
+        String normalizedId = trimOrNull(request.getIdentityNumber());
+        if (normalizedId != null && !Objects.equals(tenant.getIdentityNumber(), normalizedId)) {
             if (tenantRepository.existsByIdentityNumber(normalizedId)) {
                 throw new RuntimeException("Số CMND/CCCD đã được sử dụng");
             }

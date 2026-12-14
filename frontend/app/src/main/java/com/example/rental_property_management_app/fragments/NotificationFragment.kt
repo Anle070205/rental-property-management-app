@@ -33,7 +33,14 @@ class NotificationFragment : Fragment(R.layout.fragment_notification) {
         binding.swipe.setColorSchemeResources(R.color.rc_brand)
         binding.swipe.setOnChildScrollUpCallback { _, _ -> binding.items.canScrollVertically(-1) }
         binding.swipe.setOnRefreshListener { viewModel.refresh() }
-        binding.readAll.setOnClickListener { viewModel.markAllRead() }
+        binding.readAll.setOnClickListener {
+            viewModel.markAllRead()
+            com.google.android.material.snackbar.Snackbar.make(
+                binding.root,
+                "Đã đánh dấu tất cả thông báo là đã đọc",
+                com.google.android.material.snackbar.Snackbar.LENGTH_SHORT
+            ).show()
+        }
         binding.more.setOnClickListener { viewModel.loadMore() }
         binding.retry.setOnClickListener { viewModel.refresh() }
 
@@ -89,8 +96,11 @@ class NotificationFragment : Fragment(R.layout.fragment_notification) {
                                 nav.navigate(R.id.roomListFragment)
                             }
                         }
-                        NotificationType.INCIDENT, NotificationType.MAINTENANCE ->
-                            nav.navigate(R.id.healthScoreFragment)
+                        NotificationType.INCIDENT, NotificationType.MAINTENANCE -> if (refId != null) {
+                            nav.navigate(R.id.incidentDetailFragment, bundleOf("incidentId" to refId))
+                        } else {
+                            nav.navigate(R.id.incidentListFragment)
+                        }
                         else -> Unit
                     }
                 }

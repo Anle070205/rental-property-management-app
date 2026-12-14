@@ -5,7 +5,6 @@
     style="@style/RoomCare.Card"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginHorizontal="16dp"
     android:layout_marginVertical="5dp">
 
     <LinearLayout
@@ -154,9 +153,11 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
+                android:minWidth="0dp"
+                android:paddingHorizontal="4dp"
                 android:text="Hóa đơn"
                 android:textColor="@color/rc_brand"
-                android:textSize="12sp" />
+                android:textSize="11sp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnViewHistory"
@@ -164,9 +165,11 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
+                android:minWidth="0dp"
+                android:paddingHorizontal="4dp"
                 android:text="Biến động"
                 android:textColor="@color/rc_muted"
-                android:textSize="12sp" />
+                android:textSize="11sp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnContactTenant"
@@ -174,9 +177,24 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="Liên hệ"
-                android:textColor="@color/rc_brand"
-                android:textSize="12sp" />
+                android:minWidth="0dp"
+                android:paddingHorizontal="4dp"
+                android:text="Gọi điện"
+                android:textColor="@color/rc_ink"
+                android:textSize="11sp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnRemindOne"
+                style="@style/Widget.Material3.Button.TonalButton"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:minWidth="0dp"
+                android:paddingHorizontal="4dp"
+                android:text="Nhắc nợ"
+                android:textColor="@color/rc_brand_dark"
+                android:textSize="11sp"
+                app:backgroundTint="@color/rc_tint" />
         </LinearLayout>
 
     </LinearLayout>

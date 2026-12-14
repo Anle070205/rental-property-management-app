@@ -7,7 +7,29 @@ data class TenantDashboard(
     val roomCode: String?,
     val amountDue: BigDecimal?,
     val dueDate: String?,
-    val unreadCount: Long
+    val unreadCount: Long,
+    val propertyName: String? = null,
+    val contractEndDate: String? = null,
+    val latestInvoiceId: Long? = null,
+    val latestInvoiceMonth: String? = null,
+    val latestInvoiceStatus: String? = null,
+    val roomRent: BigDecimal? = null,
+    val utilityAndServiceAmount: BigDecimal? = null,
+    val previousDebt: BigDecimal? = null,
+    val totalDebt: BigDecimal? = null,
+    val overdueInvoiceCount: Int = 0,
+    val recentUpdates: List<String> = emptyList()
+)
+
+data class TenantDebtResponse(
+    val totalDebt: BigDecimal = BigDecimal.ZERO,
+    val overdueInvoiceCount: Int = 0,
+    val maxDaysOverdue: Long = 0L,
+    val roomRentDebt: BigDecimal = BigDecimal.ZERO,
+    val utilityServiceDebt: BigDecimal = BigDecimal.ZERO,
+    val previousDebt: BigDecimal = BigDecimal.ZERO,
+    val unpaidInvoices: List<TenantInvoice> = emptyList(),
+    val history: List<DebtHistoryItemResponse> = emptyList()
 )
 
 data class MyRoom(

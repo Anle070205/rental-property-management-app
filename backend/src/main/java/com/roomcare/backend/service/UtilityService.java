@@ -315,6 +315,10 @@ public class UtilityService {
         return val.stripTrailingZeros().toPlainString();
     }
 
+    public UtilityRecordResponse toResponse(UtilityRecord record) {
+        return mapToResponse(record);
+    }
+
     private UtilityRecordResponse mapToResponse(UtilityRecord record) {
         UtilityRecordResponse res = new UtilityRecordResponse();
         res.setId(record.getId());

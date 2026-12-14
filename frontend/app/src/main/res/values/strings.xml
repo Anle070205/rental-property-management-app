@@ -48,9 +48,10 @@
     
     <!-- Room Status -->
     <string name="status_vacant">Trống</string>
-    <string name="status_occupied">Đã thuê</string>
+    <string name="status_occupied">Đang thuê</string>
     <string name="status_expiring_soon">Sắp hết hạn</string>
     <string name="status_needs_attention">Cần chú ý</string>
+    <string name="status_maintenance">Đang bảo trì</string>
     
     <!-- Room Messages -->
     <string name="room_created">Đã tạo phòng thành công</string>
@@ -423,5 +424,12 @@
     <string name="rc_link_contact_button">Bổ sung / xác thực Gmail hoặc SĐT</string>
     <string name="rc_not_linked_email">Chưa liên kết Gmail</string>
     <string name="rc_not_linked_phone">Chưa liên kết SĐT</string>
+    <string name="rc_admin">Quản trị viên</string>
+    <string name="rc_tenant_debt_title">Công nợ của tôi</string>
+    <string name="rc_health_detail_title">Chi tiết Health Score</string>
+    <string name="rc_pay_now">Thanh toán ngay</string>
+    <string name="rc_download_contract">Tải xuống hợp đồng (PDF)</string>
+    <string name="rc_download_receipt">Xem &amp; tải biên lai (PDF)</string>
+    <string name="rc_export_success">Đã xuất file %1$s thành công</string>
 </resources>
 
