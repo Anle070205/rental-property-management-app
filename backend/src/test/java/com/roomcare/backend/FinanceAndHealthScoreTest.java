@@ -429,7 +429,6 @@ class FinanceAndHealthScoreTest {
         inv.setDueDate(LocalDate.now().plusDays(5));
 
         when(invoiceRepository.findById(501L)).thenReturn(Optional.of(inv));
-        when(invoiceRepository.findByTenantIdOrderByBillingMonthDescCreatedAtDesc(50L)).thenReturn(List.of(inv));
 
         // 1. Opening QR payment info returns exact transfer amount/content and keeps status UNPAID
         var qrInfo = tenantPortalProvider.paymentInfo(tenant, 501L).orElseThrow();
@@ -444,9 +443,5 @@ class FinanceAndHealthScoreTest {
         assertTrue(tenantPortalProvider.invoice(otherTenant, 501L).isEmpty());
         assertTrue(tenantPortalProvider.paymentInfo(otherTenant, 501L).isEmpty());
 
-        // 3. Contract renewal sends notification to landlord
-        boolean sent = tenantPortalProvider.requestRenewal(tenant, roomOccupied.getId());
-        assertTrue(sent);
-        verify(notificationService).createNotification(eq(landlord), eq(NotificationType.CONTRACT), anyString(), anyString(), eq(roomOccupied.getId()));
     }
 }

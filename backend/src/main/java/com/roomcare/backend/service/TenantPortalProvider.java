@@ -32,11 +32,6 @@ public interface TenantPortalProvider {
         return Optional.empty();
     }
 
-    /** Store a renewal request only if the contract belongs to the tenant and is eligible. */
-    default boolean requestRenewal(Tenant tenant, Long contractId) {
-        return false;
-    }
-
     default Page<TenantInvoiceResponse> invoices(Tenant tenant, String month, String status, Pageable pageable) {
         return Page.empty(pageable);
     }

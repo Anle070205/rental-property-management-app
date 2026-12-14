@@ -1,5 +1,15 @@
 # RoomCare Database Setup
 
+## Contract renewal requests
+
+For an existing `RoomCare` database, run this migration once from the repository root:
+
+```bash
+mysql -u root -p RoomCare < backend/database/migration_contract_renewal_requests.sql
+```
+
+The fresh-install schema `roomcare_full.sql` already includes the renewal request table.
+
 ## 📋 Tổng quan
 
 File `roomcare_phase2.sql` chứa:

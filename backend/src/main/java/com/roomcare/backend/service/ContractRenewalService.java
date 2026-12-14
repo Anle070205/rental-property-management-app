@@ -39,19 +39,19 @@ public class ContractRenewalService {
             if (!existing.getContract().getId().equals(contractId)
                     || existing.getTenant().getUser() == null
                     || !existing.getTenant().getUser().getId().equals(tenantUser.getId())) {
-                throw conflict("Idempotency-Key Ä‘Ã£ Ä‘Æ°á»£c dÃ¹ng cho yÃªu cáº§u khÃ¡c");
+                throw conflict("Idempotency-Key đã được dùng cho yêu cầu khác");
             }
             return toResponse(existing);
         }
 
         Contract contract = contracts.findByIdForUpdate(contractId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "KhÃ´ng tÃ¬m tháº¥y há»£p Ä‘á»“ng"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy hợp đồng"));
         Tenant tenant = contract.getTenant();
         if (tenant.getUser() == null || !tenant.getUser().getId().equals(tenantUser.getId())) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Há»£p Ä‘á»“ng khÃ´ng thuá»™c tÃ i khoáº£n ngÆ°á»i thuÃª nÃ y");
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Hợp đồng không thuộc tài khoản người thuê này");
         }
         if (contract.getStatus() != ContractStatus.ACTIVE) {
-            throw conflict("Chá»‰ cÃ³ thá»ƒ yÃªu cáº§u gia háº¡n há»£p Ä‘á»“ng Ä‘ang hiá»‡u lá»±c");
+            throw conflict("Chỉ có thể yêu cầu gia hạn hợp đồng đang hiệu lực");
         }
 
         var pending = requests.findFirstByPendingContractId(contractId);
@@ -77,9 +77,9 @@ public class ContractRenewalService {
 
         notifications.createNotification(
                 renewal.getLandlord(), NotificationType.CONTRACT,
-                "YÃªu cáº§u gia háº¡n há»£p Ä‘á»“ng",
-                tenant.getFullName() + " Ä‘Ã£ yÃªu cáº§u gia háº¡n há»£p Ä‘á»“ng " + contract.getContractCode()
-                        + " (phÃ²ng " + contract.getRoom().getRoomCode() + ").",
+                "Yêu cầu gia hạn hợp đồng",
+                tenant.getFullName() + " đã yêu cầu gia hạn hợp đồng " + contract.getContractCode()
+                        + " (phòng " + contract.getRoom().getRoomCode() + ").",
                 renewal.getId());
         return toResponse(renewal);
     }
@@ -87,25 +87,25 @@ public class ContractRenewalService {
     @Transactional
     public RenewalRequestResponse decide(User landlordUser, Long requestId, RenewalRequestDecision decision) {
         ContractRenewalRequest renewal = requests.findByIdForUpdate(requestId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "KhÃ´ng tÃ¬m tháº¥y yÃªu cáº§u gia háº¡n"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy yêu cầu gia hạn"));
         if (!renewal.getLandlord().getId().equals(landlordUser.getId())) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "YÃªu cáº§u khÃ´ng thuá»™c chá»§ nhÃ  nÃ y");
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Yêu cầu không thuộc chủ nhà này");
         }
         if (decision.status() != ContractRenewalStatus.APPROVED && decision.status() != ContractRenewalStatus.REJECTED) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Tráº¡ng thÃ¡i pháº£n há»“i pháº£i lÃ  APPROVED hoáº·c REJECTED");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Trạng thái phản hồi phải là APPROVED hoặc REJECTED");
         }
         if (renewal.getStatus() != ContractRenewalStatus.PENDING) {
             if (renewal.getStatus() == decision.status()) {
                 return toResponse(renewal); // Idempotent retry: never create a second renewal draft.
             }
-            throw conflict("YÃªu cáº§u Ä‘Ã£ Ä‘Æ°á»£c xá»­ lÃ½");
+            throw conflict("Yêu cầu đã được xử lý");
         }
 
         Contract original = renewal.getContract();
         Contract draft = null;
         if (decision.status() == ContractRenewalStatus.APPROVED) {
             if (original.getStatus() != ContractStatus.ACTIVE) {
-                throw conflict("Há»£p Ä‘á»“ng gá»‘c khÃ´ng cÃ²n hiá»‡u lá»±c");
+                throw conflict("Hợp đồng gốc không còn hiệu lực");
             }
             draft = contractService.createRenewalDraft(landlordUser.getId(), original.getId());
         }
@@ -119,13 +119,13 @@ public class ContractRenewalService {
 
         User tenantUser = saved.getTenant().getUser();
         if (tenantUser != null) {
-            String resultText = decision.status() == ContractRenewalStatus.APPROVED ? "cháº¥p nháº­n" : "tá»« chá»‘i";
-            String draftText = draft == null ? "" : " Há»£p Ä‘á»“ng gia háº¡n Ä‘ang á»Ÿ tráº¡ng thÃ¡i nhÃ¡p (DRAFT).";
+            String resultText = decision.status() == ContractRenewalStatus.APPROVED ? "chấp nhận" : "từ chối";
+            String draftText = draft == null ? "" : " Hợp đồng gia hạn đang ở trạng thái nháp (DRAFT).";
             String responseNoteText = saved.getResponseNote() == null ? "" : " Ghi chú từ chủ nhà: " + saved.getResponseNote();
             notifications.createNotification(
                     tenantUser, NotificationType.CONTRACT,
-                    "Káº¿t quáº£ yÃªu cáº§u gia háº¡n",
-                    "Chá»§ nhÃ  Ä‘Ã£ " + resultText + " yÃªu cáº§u gia háº¡n há»£p Ä‘á»“ng "
+                    "Kết quả yêu cầu gia hạn",
+                    "Chủ nhà đã " + resultText + " yêu cầu gia hạn hợp đồng "
                             + original.getContractCode() + "." + draftText + responseNoteText,
                     saved.getId());
         }
@@ -156,11 +156,11 @@ public class ContractRenewalService {
     }
 
     private String normalizeKey(String key) {
-        if (key == null || key.isBlank()) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Thiáº¿u Idempotency-Key");
+        if (key == null || key.isBlank()) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Thiếu Idempotency-Key");
         try {
             return UUID.fromString(key.trim()).toString();
         } catch (IllegalArgumentException invalid) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Idempotency-Key pháº£i lÃ  UUID há»£p lá»‡");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Idempotency-Key phải là UUID hợp lệ");
         }
     }
 

@@ -17,7 +17,7 @@
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
             app:navigationIcon="@drawable/ic_arrow_back"
-            android:title="YÃªu cáº§u gia háº¡n" />
+            android:title="Yêu cầu gia hạn" />
     </com.google.android.material.appbar.AppBarLayout>
 
     <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
@@ -52,7 +52,7 @@
                 android:layout_height="wrap_content"
                 android:layout_gravity="center"
                 android:gravity="center"
-                android:text="ChÆ°a cÃ³ yÃªu cáº§u gia háº¡n"
+                android:text="Chưa có yêu cầu gia hạn"
                 android:textColor="@color/rc_muted"
                 android:visibility="gone" />
 

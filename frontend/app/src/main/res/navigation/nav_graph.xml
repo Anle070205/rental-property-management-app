@@ -429,6 +429,11 @@
         android:label="Quản lý hợp đồng" />
 
     <fragment
+        android:id="@+id/renewalRequestsFragment"
+        android:name="com.example.rental_property_management_app.fragments.RenewalRequestsFragment"
+        android:label="YÃªu cáº§u gia háº¡n" />
+
+    <fragment
         android:id="@+id/contractDetailFragment"
         android:name="com.example.rental_property_management_app.fragments.ContractDetailFragment"
         android:label="Chi tiết hợp đồng">

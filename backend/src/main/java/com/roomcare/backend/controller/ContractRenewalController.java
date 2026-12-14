@@ -34,7 +34,7 @@ public class ContractRenewalController {
             @PathVariable Long contractId,
             @RequestHeader("Idempotency-Key") String requestKey,
             @Valid @RequestBody(required = false) RenewalRequestCreate body) {
-        return ApiResponse.success("ÄÃ£ gá»­i yÃªu cáº§u gia háº¡n", renewals.request(tenant, contractId, requestKey, body));
+        return ApiResponse.success("Đã gửi yêu cầu gia hạn", renewals.request(tenant, contractId, requestKey, body));
     }
 
     @GetMapping("/tenant/contract-renewal-requests")
@@ -52,6 +52,6 @@ public class ContractRenewalController {
             @AuthenticationPrincipal User landlord,
             @PathVariable Long requestId,
             @Valid @RequestBody RenewalRequestDecision decision) {
-        return ApiResponse.success("ÄÃ£ cáº­p nháº­t yÃªu cáº§u gia háº¡n", renewals.decide(landlord, requestId, decision));
+        return ApiResponse.success("Đã cập nhật yêu cầu gia hạn", renewals.decide(landlord, requestId, decision));
     }
 }

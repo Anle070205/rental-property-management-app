@@ -230,48 +230,6 @@ public class TenantPortalProviderImpl implements TenantPortalProvider {
     }
 
     @Override
-    public boolean requestRenewal(Tenant tenant, Long contractId) {
-        if (contractId == null) {
-            return false;
-        }
-        Optional<Contract> contractOpt = findPrimaryContractForTenant(tenant);
-        if (contractOpt.isPresent()) {
-            Contract contract = contractOpt.get();
-            if (!Objects.equals(contract.getId(), contractId)
-                    && !Objects.equals(contract.getRoom().getId(), contractId)) {
-                return false;
-            }
-            notificationService.createNotification(
-                    tenant.getLandlord(),
-                    NotificationType.CONTRACT,
-                    "Yêu cầu gia hạn hợp đồng",
-                    "Người thuê " + tenant.getFullName() + " (HĐ " + contract.getContractCode()
-                            + " - Phòng " + contract.getRoom().getRoomCode() + ") đã gửi yêu cầu gia hạn hợp đồng.",
-                    contract.getId()
-            );
-            return true;
-        }
-
-        Optional<Room> roomOpt = findActiveRoom(tenant);
-        if (roomOpt.isEmpty()) {
-            return false;
-        }
-        Room room = roomOpt.get();
-        if (!contractId.equals(room.getId()) && !contractId.equals(tenant.getId())) {
-            return false;
-        }
-        notificationService.createNotification(
-                tenant.getLandlord(),
-                NotificationType.CONTRACT,
-                "Yêu cầu gia hạn hợp đồng",
-                "Người thuê " + tenant.getFullName() + " (Phòng " + room.getRoomCode()
-                        + ") đã gửi yêu cầu gia hạn hợp đồng.",
-                room.getId()
-        );
-        return true;
-    }
-
-    @Override
     public Page<TenantInvoiceResponse> invoices(Tenant tenant, String month, String status, Pageable pageable) {
         String normalizedMonth = month != null && !month.isBlank() ? month.trim() : null;
         String normalizedStatus = status != null && !status.isBlank() ? status.trim().toUpperCase() : null;

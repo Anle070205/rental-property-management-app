@@ -151,12 +151,6 @@ public class TenantPortalService {
         return source.contract(tenantOpt.get()).orElseGet(MyContractResponse::empty);
     }
 
-    public boolean requestRenewal(User user, Long contractId) {
-        Optional<Tenant> tenantOpt = optionalTenantFor(user);
-        TenantPortalProvider source = provider.getIfAvailable();
-        return tenantOpt.isPresent() && source != null && source.requestRenewal(tenantOpt.get(), contractId);
-    }
-
     public PageResponse<TenantInvoiceResponse> invoices(User user, String month, String status, int page, int size) {
         if (month != null && !month.matches("[0-9]{4}-(0[1-9]|1[0-2])")) {
             throw new RuntimeException("Tháng phải theo định dạng YYYY-MM");
