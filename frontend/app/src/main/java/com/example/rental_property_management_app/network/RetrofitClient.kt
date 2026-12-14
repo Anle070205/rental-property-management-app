@@ -63,7 +63,7 @@ object RetrofitClient {
             (Build.BRAND.startsWith("generic", ignoreCase = true) && Build.DEVICE.startsWith("generic", ignoreCase = true)) ||
             Build.PRODUCT.contains("sdk_gphone", ignoreCase = true) ||
             Build.PRODUCT.contains("emulator", ignoreCase = true)
-        return if (isEmulator) Constants.BASE_URL else "http://localhost:8080/"
+        return if (isEmulator) Constants.BASE_URL else Constants.DEVICE_BASE_URL
     }
 
     private val retrofit: Retrofit = Retrofit.Builder()
