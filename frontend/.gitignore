@@ -13,3 +13,18 @@
 .externalNativeBuild
 .cxx
 local.properties
+# Backend
+**/target/
+.env
+.env.*
+!.env.example
+*.log
+
+# Android
+.gradle/
+**/build/
+local.properties
+*.apk
+*.aab
+**/.idea/
+*.iml
