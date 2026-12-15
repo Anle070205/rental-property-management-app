@@ -2,6 +2,21 @@
 
 RoomCare giúp chủ nhà quản lý phòng, hợp đồng và tiền thu hằng tháng. Người thuê có thể tra cứu hóa đơn, gửi biên lai và báo sự cố trên Android. Ứng dụng gọi API REST của Spring Boot để đọc và lưu dữ liệu trong MySQL.
 
+## Giao diện RoomCare
+
+| Chủ nhà | Người thuê | Quản trị viên |
+| :---: | :---: | :---: |
+| [<img src="docs/screenshots/landlord-dashboard.png" alt="Tình trạng phòng và biểu đồ doanh thu của chủ nhà" width="240">](docs/screenshots/landlord-dashboard.png) | [<img src="docs/screenshots/tenant-home.png" alt="Phòng đang thuê, các khoản cần thanh toán và thông báo" width="240">](docs/screenshots/tenant-home.png) | [<img src="docs/screenshots/admin-dashboard.png" alt="Thống kê nhà trọ, phòng và tăng trưởng tài khoản toàn hệ thống" width="240">](docs/screenshots/admin-dashboard.png) |
+
+<details>
+<summary>Xem thêm màn hình đăng nhập, khai báo khách và quản trị</summary>
+
+| Đăng nhập | Khai báo khách ở qua đêm | Trung tâm quản trị |
+| :---: | :---: | :---: |
+| [<img src="docs/screenshots/login.png" alt="Đăng nhập RoomCare bằng email hoặc số điện thoại" width="240">](docs/screenshots/login.png) | [<img src="docs/screenshots/guest-stay.png" alt="Quét mã QR hoặc chọn ảnh hai mặt CCCD của khách lưu trú" width="240">](docs/screenshots/guest-stay.png) | [<img src="docs/screenshots/admin-hub.png" alt="Các mục quản lý tài khoản, chủ nhà, nhà trọ, báo cáo và thông báo" width="240">](docs/screenshots/admin-hub.png) |
+
+</details>
+
 ## Tính năng theo vai trò
 
 | Vai trò | Công việc chính |
