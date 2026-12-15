@@ -65,6 +65,24 @@
                 android:textColor="@color/rc_ink"
                 android:textSize="14sp" />
 
+            <ImageView
+                android:id="@+id/frontPhoto"
+                android:layout_width="match_parent"
+                android:layout_height="210dp"
+                android:layout_marginTop="8dp"
+                android:contentDescription="Mặt trước CCCD"
+                android:scaleType="fitCenter"
+                android:visibility="gone" />
+
+            <ImageView
+                android:id="@+id/backPhoto"
+                android:layout_width="match_parent"
+                android:layout_height="210dp"
+                android:layout_marginTop="8dp"
+                android:contentDescription="Mặt sau CCCD"
+                android:scaleType="fitCenter"
+                android:visibility="gone" />
+
             <TextView
                 android:id="@+id/tvDisclaimer"
                 android:layout_width="match_parent"

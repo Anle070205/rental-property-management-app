@@ -322,50 +322,13 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
-                    android:text="Sau khi chuyển khoản thành công, hãy gửi mã giao dịch để chủ trọ đối chiếu và xác nhận."
+                    android:text="Sau khi chuyển khoản thành công, hãy gửi mã giao dịch hoặc ảnh biên lai để chủ trọ đối chiếu và xác nhận."
                     android:textColor="@color/rc_muted"
                     android:textSize="12sp" />
 
-                <com.google.android.material.textfield.TextInputLayout
-                    android:id="@+id/tilTransferNote"
-                    style="@style/RoomCare.Input"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    android:hint="Mã giao dịch / Nội dung đã chuyển *">
-
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/etTransferNote"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:inputType="text"
-                        android:maxLines="2" />
-                </com.google.android.material.textfield.TextInputLayout>
-
-                <com.google.android.material.textfield.TextInputLayout
-                    android:id="@+id/tilProofUrl"
-                    style="@style/RoomCare.Input"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:hint="Link ảnh biên lai (tùy chọn)">
-
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/etProofUrl"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:inputType="textUri"
-                        android:maxLines="1" />
-                </com.google.android.material.textfield.TextInputLayout>
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnConfirmTransfer"
-                    style="@style/RoomCare.Button"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:text="Xác nhận đã chuyển khoản"
-                    app:icon="@drawable/ic_check" />
+                <include
+                    android:id="@+id/proof"
+                    layout="@layout/view_payment_proof" />
             </LinearLayout>
         </LinearLayout>
     </ScrollView>

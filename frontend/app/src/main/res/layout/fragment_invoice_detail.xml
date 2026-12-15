@@ -238,7 +238,7 @@
                                 android:layout_marginTop="8dp"
                                 android:background="@color/rc_line_soft"
                                 android:contentDescription="Ảnh minh chứng thanh toán"
-                                android:scaleType="centerCrop"
+                                android:scaleType="fitCenter"
                                 android:visibility="gone" />
                         </LinearLayout>
                     </com.google.android.material.card.MaterialCardView>

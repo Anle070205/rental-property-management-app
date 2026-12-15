@@ -29,6 +29,7 @@ public class GuestStayService {
     private final InvoiceRepository invoiceRepository;
     private final BookingRequestRepository bookingRequestRepository;
     private final RoomRepository roomRepository;
+    private final ImageService images;
 
     @Transactional(readOnly = true)
     public PageResponse<GuestStayResponse> listForTenant(
@@ -93,8 +94,8 @@ public class GuestStayService {
         stay.setConsentConfirmed(true);
         stay.setQrVerified(request.qrVerified());
         stay.setChipVerified(Boolean.TRUE.equals(request.chipVerified()));
-        stay.setFrontImageUrl(trimToNull(request.frontImageUrl()));
-        stay.setBackImageUrl(trimToNull(request.backImageUrl()));
+        stay.setFrontImageUrl(images.reference(request.frontImageUrl(), UploadedImage.Purpose.GUEST_FRONT, user.getId()));
+        stay.setBackImageUrl(images.reference(request.backImageUrl(), UploadedImage.Purpose.GUEST_BACK, user.getId()));
         stay.setGuestAddress(trimToNull(request.guestAddress()));
         stay.setStatus(GuestStay.Status.PENDING);
         stay.setRetentionUntil(request.stayEndAt().plusDays(DATA_RETENTION_DAYS));

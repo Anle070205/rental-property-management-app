@@ -10,6 +10,8 @@ import androidx.navigation.fragment.findNavController
 import com.example.rental_property_management_app.R
 import com.example.rental_property_management_app.databinding.FragmentIncidentFormBinding
 import com.example.rental_property_management_app.models.*
+import com.example.rental_property_management_app.models.ImagePurpose.INCIDENT
+import com.example.rental_property_management_app.utils.PhotoForm
 import com.example.rental_property_management_app.utils.Resource
 import com.example.rental_property_management_app.utils.populateRoomCareChoices
 import com.example.rental_property_management_app.utils.selectedRoomCareChoice
@@ -18,6 +20,7 @@ import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.launch
 
 class IncidentFormFragment : Fragment(R.layout.fragment_incident_form) {
+    private val photos = PhotoForm(this, INCIDENT)
     private var _binding: FragmentIncidentFormBinding? = null
     private val binding get() = requireNotNull(_binding)
     private val viewModel: IncidentViewModel by viewModels()
@@ -29,6 +32,8 @@ class IncidentFormFragment : Fragment(R.layout.fragment_incident_form) {
         binding.toolbar.setTitle(if (supplement) R.string.rc_supplement_incident else R.string.rc_report_incident)
         binding.toolbar.setNavigationOnClickListener { findNavController().navigateUp() }
         binding.initialFields.isVisible = !supplement
+        photos.bind(binding.incidentPhoto, INCIDENT, "Ảnh sự cố")
+        if (supplement) photos.existing(INCIDENT, arguments?.getString("imageUrl"))
         binding.type.populateRoomCareChoices(resources.getStringArray(R.array.rc_incident_types),
             savedInstanceState?.getInt(TYPE) ?: 0)
         binding.priority.populateRoomCareChoices(resources.getStringArray(R.array.rc_incident_priorities),
@@ -52,27 +57,25 @@ class IncidentFormFragment : Fragment(R.layout.fragment_incident_form) {
     private fun submit(supplement: Boolean) {
         val title = binding.title.text.toString().trim()
         val description = binding.description.text.toString().trim()
-        val image = binding.image.text.toString().trim().ifBlank { null }
-        if (image != null && !Regex("https?://\\S+").matches(image)) {
-            binding.image.error = getString(R.string.rc_incident_invalid_link)
-            return
-        }
         if (supplement) {
-            if (description.isBlank() && image == null) {
+            if (description.isBlank() && !photos.changed(INCIDENT)) {
                 binding.description.error = getString(R.string.rc_incident_requires_supplement)
                 return
             }
-            viewModel.supplement(incidentId, UpdateIncidentRequest(description.ifBlank { null }, image))
+            photos.submit(binding.submit) { urls ->
+                viewModel.supplement(incidentId, UpdateIncidentRequest(description.ifBlank { null }, urls[INCIDENT]))
+            }
         } else {
             if (title.isBlank() || description.isBlank()) {
                 if (title.isBlank()) binding.title.error = getString(R.string.rc_required)
                 if (description.isBlank()) binding.description.error = getString(R.string.rc_required)
                 return
             }
-            viewModel.create(CreateIncidentRequest(
-                IncidentType.entries[binding.type.selectedRoomCareChoice()], title, description,
-                IncidentPriority.entries[binding.priority.selectedRoomCareChoice()], image
-            ))
+            val type = IncidentType.entries[binding.type.selectedRoomCareChoice()]
+            val priority = IncidentPriority.entries[binding.priority.selectedRoomCareChoice()]
+            photos.submit(binding.submit) { urls ->
+                viewModel.create(CreateIncidentRequest(type, title, description, priority, urls[INCIDENT]))
+            }
         }
     }
 

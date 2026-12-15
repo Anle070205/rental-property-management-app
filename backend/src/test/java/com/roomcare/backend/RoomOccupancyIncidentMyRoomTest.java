@@ -82,7 +82,7 @@ class RoomOccupancyIncidentMyRoomTest {
                 propertyRepository,
                 invoiceRepository,
                 bookingRequestRepository,
-                healthScoreService
+                healthScoreService, mock(ImageService.class)
         );
         ReflectionTestUtils.setField(roomService, "contractRepository", contractRepository);
         ReflectionTestUtils.setField(roomService, "roommateRepository", roommateRepository);
@@ -102,7 +102,7 @@ class RoomOccupancyIncidentMyRoomTest {
                 invoiceRepository,
                 bookingRequestRepository,
                 roomRepository,
-                healthScoreService
+                healthScoreService, mock(ImageService.class)
         );
 
         tenantPortalProvider = new TenantPortalProviderImpl(
@@ -110,7 +110,7 @@ class RoomOccupancyIncidentMyRoomTest {
                 paymentRepository,
                 roomRepository,
                 bookingRequestRepository,
-                notificationService
+                notificationService, mock(ImageService.class)
         );
         ReflectionTestUtils.setField(tenantPortalProvider, "contractRepository", contractRepository);
         ReflectionTestUtils.setField(tenantPortalProvider, "roommateRepository", roommateRepository);

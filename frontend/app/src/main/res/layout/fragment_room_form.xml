@@ -415,21 +415,9 @@
                         android:maxLines="2" />
                 </com.google.android.material.textfield.TextInputLayout>
 
-                <com.google.android.material.textfield.TextInputLayout
-                    android:id="@+id/tilImageUrl"
-                    style="@style/RoomCare.Input"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:hint="Liên kết ảnh phòng (tùy chọn)">
-
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/etImageUrl"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:inputType="textUri"
-                        android:maxLines="1" />
-                </com.google.android.material.textfield.TextInputLayout>
+                <include
+                    android:id="@+id/roomPhoto"
+                    layout="@layout/view_photo_field" />
 
                 <com.google.android.material.textfield.TextInputLayout
                     android:id="@+id/tilDescription"

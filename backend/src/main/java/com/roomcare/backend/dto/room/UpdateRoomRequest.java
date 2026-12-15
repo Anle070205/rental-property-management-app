@@ -42,6 +42,7 @@ public class UpdateRoomRequest {
     @Size(max = 1000, message = "Mô tả không được vượt quá 1000 ký tự")
     private String description;
     
+    @Size(max = 255, message = "Đường dẫn ảnh phòng tối đa 255 ký tự")
     private String imageUrl;
     
     @NotNull(message = "Trạng thái không được để trống")

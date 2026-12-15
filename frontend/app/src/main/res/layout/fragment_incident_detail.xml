@@ -241,19 +241,8 @@
                     android:layout_marginTop="10dp"
                     android:background="@color/rc_line_soft"
                     android:contentDescription="Ảnh sự cố"
-                    android:scaleType="centerCrop"
+                    android:scaleType="fitCenter"
                     android:visibility="gone" />
-
-                <TextView
-                    android:id="@+id/image"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:autoLink="web"
-                    android:background="@drawable/rc_soft_banner"
-                    android:padding="10dp"
-                    android:textAppearance="@style/RoomCare.Caption"
-                    android:textColorLink="@color/rc_brand" />
             </LinearLayout>
 
             <!-- Landlord response card -->

@@ -22,6 +22,7 @@ import com.example.rental_property_management_app.models.MarketplaceRoom
 import com.example.rental_property_management_app.models.RoomStatus
 import com.example.rental_property_management_app.utils.CurrencyUtils
 import com.example.rental_property_management_app.utils.DateUtils
+import com.example.rental_property_management_app.utils.ImageLoader
 import com.example.rental_property_management_app.utils.Resource
 import com.example.rental_property_management_app.viewmodels.MarketplaceBookingViewModel
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -117,6 +118,7 @@ class TenantMarketplaceRoomDetailFragment : Fragment() {
         currentRoom = room
         val ctx = requireContext()
         binding.apply {
+            ImageLoader.load(ivRoomPhoto, room.imageUrl, hideOnFailure = true)
             tvStatus.text = room.status.getDisplayName()
             val (statusFg, statusBg) = when (room.status) {
                 RoomStatus.VACANT -> R.color.success to R.drawable.rc_badge_success

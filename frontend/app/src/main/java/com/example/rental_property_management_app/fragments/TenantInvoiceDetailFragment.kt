@@ -2,8 +2,7 @@ package com.example.rental_property_management_app.fragments
 
 import android.os.Bundle
 import android.view.View
-import android.widget.EditText
-import android.widget.LinearLayout
+import com.example.rental_property_management_app.models.ImagePurpose.PAYMENT_PROOF
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
 import androidx.core.os.bundleOf
@@ -20,7 +19,9 @@ import com.example.rental_property_management_app.models.TenantInvoiceStatus
 import com.example.rental_property_management_app.utils.Constants
 import com.example.rental_property_management_app.utils.CurrencyUtils
 import com.example.rental_property_management_app.utils.DateUtils
+import com.example.rental_property_management_app.utils.ImageLoader
 import com.example.rental_property_management_app.utils.PdfExportUtils
+import com.example.rental_property_management_app.utils.PhotoForm
 import com.example.rental_property_management_app.utils.Resource
 import com.example.rental_property_management_app.viewmodels.TenantInvoiceViewModel
 import com.google.android.material.snackbar.Snackbar
@@ -28,6 +29,7 @@ import kotlinx.coroutines.launch
 import java.math.BigDecimal
 
 class TenantInvoiceDetailFragment : Fragment(R.layout.fragment_tenant_invoice_detail) {
+    private val photos = PhotoForm(this, PAYMENT_PROOF)
     private var _binding: FragmentTenantInvoiceDetailBinding? = null
     private val binding get() = requireNotNull(_binding)
     private val viewModel: TenantInvoiceViewModel by viewModels()
@@ -36,6 +38,9 @@ class TenantInvoiceDetailFragment : Fragment(R.layout.fragment_tenant_invoice_de
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         _binding = FragmentTenantInvoiceDetailBinding.bind(view)
         binding.toolbar.setNavigationOnClickListener { findNavController().navigateUp() }
+        photos.bindProof(binding.proof) { note, url ->
+            viewModel.submitPaymentProof(invoiceId, note, url)
+        }
         binding.retry.setOnClickListener { viewModel.loadDetail(invoiceId) }
         viewLifecycleOwner.lifecycleScope.launch {
             viewModel.detail.collect { result ->
@@ -49,10 +54,12 @@ class TenantInvoiceDetailFragment : Fragment(R.layout.fragment_tenant_invoice_de
         }
         viewLifecycleOwner.lifecycleScope.launch {
             viewModel.proofState.collect { resource ->
+                binding.proof.btnConfirmTransfer.isEnabled = resource !is Resource.Loading
                 resource ?: return@collect
                 when (resource) {
                     is Resource.Loading -> Unit
                     is Resource.Success -> {
+                        photos.reset(PAYMENT_PROOF)
                         Snackbar.make(
                             binding.root,
                             "Đã gửi minh chứng chuyển khoản. Vui lòng chờ chủ nhà xác nhận thực thu.",
@@ -79,13 +86,17 @@ class TenantInvoiceDetailFragment : Fragment(R.layout.fragment_tenant_invoice_de
         val hasRemaining = invoice.remainingAmount.signum() > 0 && invoice.status != TenantInvoiceStatus.PAID
         val isPaid = invoice.status == TenantInvoiceStatus.PAID
         binding.payment.isVisible = hasRemaining
-        binding.btnSubmitPaymentProof.isVisible = hasRemaining
+        binding.proof.root.isVisible = hasRemaining
+        if (hasRemaining) {
+            photos.existing(PAYMENT_PROOF, invoice.paymentProofUrl)
+            if (binding.proof.etTransferNote.text.isNullOrBlank()) {
+                binding.proof.etTransferNote.setText("CK ROOMCARE ${invoice.invoiceCode}")
+            }
+        }
+        ImageLoader.load(binding.ivPaymentProof, invoice.paymentProofUrl.takeUnless { hasRemaining }, hideOnFailure = true)
         binding.btnDownloadReceiptPdf.isVisible = isPaid
         binding.payment.setOnClickListener {
             findNavController().navigate(R.id.qrPaymentFragment, bundleOf("invoiceId" to invoice.id))
-        }
-        binding.btnSubmitPaymentProof.setOnClickListener {
-            showSubmitProofDialog(invoice)
         }
         binding.btnDownloadReceiptPdf.setOnClickListener {
             exportReceiptPdf(invoice)
@@ -198,45 +209,6 @@ class TenantInvoiceDetailFragment : Fragment(R.layout.fragment_tenant_invoice_de
         } else {
             binding.tvConfirmedPayments.isVisible = false
         }
-    }
-
-    private fun showSubmitProofDialog(invoice: TenantInvoice) {
-        val ctx = requireContext()
-        val container = LinearLayout(ctx).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(40, 20, 40, 12)
-        }
-        val etNote = EditText(ctx).apply {
-            hint = "Mã giao dịch / Nội dung đã chuyển khoản *"
-            setText("CK ROOMCARE ${invoice.invoiceCode}")
-        }
-        val etUrl = EditText(ctx).apply {
-            hint = "Link ảnh biên lai (HTTP/HTTPS, tùy chọn)"
-        }
-        container.addView(etNote)
-        container.addView(etUrl)
-
-        val dialog = AlertDialog.Builder(ctx)
-            .setTitle("Gửi minh chứng chuyển khoản")
-            .setMessage("Hóa đơn vẫn giữ nguyên trạng thái cho đến khi chủ nhà kiểm tra tài khoản và xác nhận thực thu.")
-            .setView(container)
-            .setPositiveButton("Gửi minh chứng", null)
-            .setNegativeButton(getString(R.string.cancel), null)
-            .create()
-
-        dialog.setOnShowListener {
-            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
-                val note = etNote.text?.toString()?.trim().orEmpty()
-                val url = etUrl.text?.toString()?.trim()?.ifEmpty { null }
-                if (note.isEmpty() && url == null) {
-                    etNote.error = "Nhập mã giao dịch hoặc nội dung chuyển khoản"
-                    return@setOnClickListener
-                }
-                viewModel.submitPaymentProof(invoice.id, note.ifEmpty { null }, url)
-                dialog.dismiss()
-            }
-        }
-        dialog.show()
     }
 
     private fun exportReceiptPdf(invoice: TenantInvoice) {

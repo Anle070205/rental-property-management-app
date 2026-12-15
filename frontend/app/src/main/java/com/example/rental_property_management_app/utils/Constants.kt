@@ -5,7 +5,7 @@ object Constants {
     // API Configuration
 
     const val BASE_URL = "http://10.0.2.2:8080/" // Android emulator host loopback
-    const val DEVICE_BASE_URL = "http://172.24.152.104:8080/" // Current PC address over USB tethering
+    const val DEVICE_BASE_URL = "http://172.24.152.46:8080/" // Current PC address over USB tethering; update if DHCP changes it
     const val API_PREFIX = "api/"
     const val USE_MOCK_TENANT_DATA = false
     

@@ -47,6 +47,10 @@ import com.roomcare.backend.service.AdminService;
 import com.roomcare.backend.service.DashboardService;
 import com.roomcare.backend.service.DebtService;
 import com.roomcare.backend.service.GuestStayService;
+import com.roomcare.backend.service.ImageService;
+import com.roomcare.backend.service.ImageStorage;
+import com.roomcare.backend.repository.UploadedImageRepository;
+import com.roomcare.backend.entity.UploadedImage;
 import com.roomcare.backend.service.HealthScoreService;
 import com.roomcare.backend.service.NotificationService;
 import com.roomcare.backend.service.TenantPortalProvider;
@@ -75,6 +79,9 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 class RoomCareCompleteE2ETest {
+    private final UploadedImageRepository uploadedImages = mock(UploadedImageRepository.class);
+    private final ImageStorage storage = mock(ImageStorage.class);
+    private final ImageService images = new ImageService(uploadedImages, storage);
 
     private User adminUser;
     private User landlord;
@@ -341,7 +348,7 @@ class RoomCareCompleteE2ETest {
         );
 
         tenantPortalProvider = new TenantPortalProviderImpl(
-                invoiceRepository, paymentRepository, roomRepository, bookingRequestRepository, notificationService
+                invoiceRepository, paymentRepository, roomRepository, bookingRequestRepository, notificationService, images
         );
         ReflectionTestUtils.setField(tenantPortalProvider, "contractRepository", contractRepository);
         ReflectionTestUtils.setField(tenantPortalProvider, "roommateRepository", roommateRepository);
@@ -353,7 +360,7 @@ class RoomCareCompleteE2ETest {
         tenantPortalService = new TenantPortalService(tenantRepository, notificationService, provider);
 
         guestStayService = new GuestStayService(
-                guestStayRepository, tenantRepository, notificationService, invoiceRepository, bookingRequestRepository, roomRepository
+                guestStayRepository, tenantRepository, notificationService, invoiceRepository, bookingRequestRepository, roomRepository, images
         );
 
         PasswordEncoder encoder = mock(PasswordEncoder.class);
@@ -433,6 +440,11 @@ class RoomCareCompleteE2ETest {
             gs.setId(99L);
             return gs;
         });
+        var front = new UploadedImage(tenantUser.getId(), UploadedImage.Purpose.GUEST_FRONT, "image/jpeg");
+        var back = new UploadedImage(tenantUser.getId(), UploadedImage.Purpose.GUEST_BACK, "image/jpeg");
+        when(uploadedImages.lockById(front.getId())).thenReturn(Optional.of(front));
+        when(uploadedImages.lockById(back.getId())).thenReturn(Optional.of(back));
+        when(storage.read(any())).thenReturn(mock(org.springframework.core.io.Resource.class));
         GuestStayResponse gs = guestStayService.create(tenantUser, new CreateGuestStayRequest(
                 "Trần Văn Khách",
                 "079200001234",
@@ -445,11 +457,11 @@ class RoomCareCompleteE2ETest {
                 "Bạn đến thăm",
                 true,
                 true,
-                "content://front.jpg",
-                "content://back.jpg"
+                front.url(),
+                back.url()
         ));
-        assertEquals("content://front.jpg", gs.frontImageUrl());
-        assertEquals("content://back.jpg", gs.backImageUrl());
+        assertEquals(front.url(), gs.frontImageUrl());
+        assertEquals(back.url(), gs.backImageUrl());
     }
 
     @Test

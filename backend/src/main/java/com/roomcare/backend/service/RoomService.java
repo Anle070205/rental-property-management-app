@@ -12,6 +12,7 @@ import com.roomcare.backend.entity.Property;
 import com.roomcare.backend.entity.Room;
 import com.roomcare.backend.entity.RoomStatus;
 import com.roomcare.backend.entity.Tenant;
+import com.roomcare.backend.entity.UploadedImage.Purpose;
 import com.roomcare.backend.repository.BookingRequestRepository;
 import com.roomcare.backend.repository.ContractRepository;
 import com.roomcare.backend.repository.InvoiceRepository;
@@ -41,6 +42,7 @@ public class RoomService {
     private final InvoiceRepository invoiceRepository;
     private final BookingRequestRepository bookingRequestRepository;
     private final HealthScoreService healthScoreService;
+    private final ImageService images;
 
     @Autowired(required = false)
     private ContractRepository contractRepository;
@@ -89,7 +91,7 @@ public class RoomService {
         room.setServiceFee(request.getServiceFee());
         room.setAmenities(request.getAmenities());
         room.setDescription(request.getDescription());
-        room.setImageUrl(request.getImageUrl());
+        room.setImageUrl(images.reference(request.getImageUrl(), Purpose.ROOM, landlordId));
         room.setStatus(RoomStatus.VACANT);
         // Mọi phòng khi mới tạo luôn mặc định Health Score = 100 để làm cơ sở đối chiếu hư hỏng
         room.setHealthScore(100);
@@ -214,7 +216,9 @@ public class RoomService {
         room.setServiceFee(request.getServiceFee());
         room.setAmenities(request.getAmenities());
         room.setDescription(request.getDescription());
-        room.setImageUrl(request.getImageUrl());
+        if (request.getImageUrl() != null && !request.getImageUrl().equals(room.getImageUrl())) {
+            room.setImageUrl(images.reference(request.getImageUrl(), Purpose.ROOM, landlordId));
+        }
         room.setStatus(request.getStatus());
         if (room.getHealthScore() == null) {
             room.setHealthScore(100);

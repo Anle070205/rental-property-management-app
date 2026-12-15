@@ -193,6 +193,15 @@
                 android:textSize="12sp"
                 android:visibility="gone" />
 
+            <ImageView
+                android:id="@+id/ivPaymentProof"
+                android:layout_width="match_parent"
+                android:layout_height="210dp"
+                android:layout_marginTop="8dp"
+                android:contentDescription="Ảnh biên lai đã gửi"
+                android:scaleType="fitCenter"
+                android:visibility="gone" />
+
             <TextView
                 android:id="@+id/tvConfirmedPayments"
                 android:layout_width="match_parent"
@@ -213,15 +222,9 @@
                 android:text="@string/rc_payment_qr"
                 app:icon="@drawable/ic_card" />
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnSubmitPaymentProof"
-                style="@style/RoomCare.Button.Tonal"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:text="Gửi minh chứng chuyển khoản"
-                android:visibility="gone"
-                app:icon="@drawable/ic_check" />
+            <include
+                android:id="@+id/proof"
+                layout="@layout/view_payment_proof" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnDownloadReceiptPdf"

@@ -7,7 +7,6 @@ import android.app.TimePickerDialog
 import android.content.DialogInterface
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
 import android.text.InputType
@@ -27,10 +26,13 @@ import androidx.navigation.fragment.findNavController
 import com.example.rental_property_management_app.R
 import com.example.rental_property_management_app.databinding.FragmentGuestStayFormBinding
 import com.example.rental_property_management_app.models.CreateGuestStayRequest
+import com.example.rental_property_management_app.models.ImagePurpose.GUEST_BACK
+import com.example.rental_property_management_app.models.ImagePurpose.GUEST_FRONT
 import com.example.rental_property_management_app.utils.CccdBacKeyInput
 import com.example.rental_property_management_app.utils.CccdNfcReader
 import com.example.rental_property_management_app.utils.CccdQrParser
 import com.example.rental_property_management_app.utils.ParsedCccdInfo
+import com.example.rental_property_management_app.utils.PhotoForm
 import com.example.rental_property_management_app.utils.Resource
 import com.example.rental_property_management_app.utils.ValidationUtils
 import com.example.rental_property_management_app.viewmodels.GuestStayViewModel
@@ -44,15 +46,13 @@ import java.util.Locale
 
 class GuestStayFormFragment : Fragment(R.layout.fragment_guest_stay_form) {
 
+    private val photos = PhotoForm(this, GUEST_FRONT, GUEST_BACK)
     private var _binding: FragmentGuestStayFormBinding? = null
     private val binding get() = requireNotNull(_binding)
     private val viewModel: GuestStayViewModel by viewModels()
     private val myRoomViewModel: MyRoomViewModel by viewModels()
 
-    private var currentSideIsFront = true
     private var flashEnabled = false
-    private var frontImageUrl: String? = null
-    private var backImageUrl: String? = null
     private var qrVerified = false
     private var chipVerified = false
     private var selectedDobIso: String? = null
@@ -83,22 +83,6 @@ class GuestStayFormFragment : Fragment(R.layout.fragment_guest_stay_form) {
         applyCccdPayload(raw)
     }
 
-    private val pickImageLauncher =
-        registerForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
-            uri ?: return@registerForActivityResult
-            if (currentSideIsFront) {
-                frontImageUrl = uri.toString()
-            } else {
-                backImageUrl = uri.toString()
-            }
-            updateSideUi()
-            Toast.makeText(
-                requireContext(),
-                if (currentSideIsFront) "Đã đính kèm ảnh mặt trước CCCD" else "Đã đính kèm ảnh mặt sau CCCD",
-                Toast.LENGTH_SHORT
-            ).show()
-        }
-
     private val cameraPermissionLauncher =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
             if (granted) {
@@ -117,17 +101,10 @@ class GuestStayFormFragment : Fragment(R.layout.fragment_guest_stay_form) {
 
         binding.toolbar.setNavigationOnClickListener { findNavController().navigateUp() }
         updateDateTimeFields()
-        updateSideUi()
+        photos.bind(binding.frontPhoto, GUEST_FRONT, "Mặt trước CCCD")
+        photos.bind(binding.backPhoto, GUEST_BACK, "Mặt sau CCCD")
         showStep(step = 1)
 
-        binding.btnSideFront.setOnClickListener {
-            currentSideIsFront = true
-            updateSideUi()
-        }
-        binding.btnSideBack.setOnClickListener {
-            currentSideIsFront = false
-            updateSideUi()
-        }
         binding.btnToggleFlash.setOnClickListener {
             flashEnabled = !flashEnabled
             binding.btnToggleFlash.text = if (flashEnabled) "Đèn flash: Bật" else "Đèn flash: Tắt"
@@ -141,9 +118,6 @@ class GuestStayFormFragment : Fragment(R.layout.fragment_guest_stay_form) {
             } else {
                 cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
             }
-        }
-        binding.btnPickCccdPhoto.setOnClickListener {
-            showPhotoSourceDialog()
         }
         binding.btnPasteCccdQr.setOnClickListener { showPasteQrDialog() }
         binding.btnScanCccdNfc.setOnClickListener { handleScanCccdNfcClick() }
@@ -219,77 +193,6 @@ class GuestStayFormFragment : Fragment(R.layout.fragment_guest_stay_form) {
             binding.tvStep2.setBackgroundResource(R.drawable.rc_badge)
             binding.tvStep2.setTextColor(ContextCompat.getColor(ctx, R.color.rc_brand))
         }
-    }
-
-    private fun updateSideUi() {
-        val ctx = requireContext()
-        if (currentSideIsFront) {
-            binding.btnSideFront.setBackgroundResource(R.drawable.rc_badge)
-            binding.btnSideFront.setTextColor(ContextCompat.getColor(ctx, R.color.rc_brand))
-            binding.btnSideBack.setBackgroundResource(R.color.rc_camera_frame)
-            binding.btnSideBack.setTextColor(ContextCompat.getColor(ctx, R.color.white))
-            binding.btnPickCccdPhoto.text = "Ảnh mặt trước"
-        } else {
-            binding.btnSideFront.setBackgroundResource(R.color.rc_camera_frame)
-            binding.btnSideFront.setTextColor(ContextCompat.getColor(ctx, R.color.white))
-            binding.btnSideBack.setBackgroundResource(R.drawable.rc_badge)
-            binding.btnSideBack.setTextColor(ContextCompat.getColor(ctx, R.color.rc_brand))
-            binding.btnPickCccdPhoto.text = "Ảnh mặt sau"
-        }
-
-        val activeSource = if (currentSideIsFront) frontImageUrl else backImageUrl
-        val uriPreview = activeSource?.takeIf { !it.startsWith("http") }?.let { runCatching { Uri.parse(it) }.getOrNull() }
-        if (uriPreview != null) {
-            binding.ivActiveCccdPreview.isVisible = true
-            binding.ivCameraPlaceholderIcon.isVisible = false
-            binding.ivActiveCccdPreview.setImageURI(uriPreview)
-            binding.tvCameraGuideHint.text =
-                if (currentSideIsFront) "Đã chọn ảnh mặt trước CCCD" else "Đã chọn ảnh mặt sau CCCD"
-        } else {
-            binding.ivActiveCccdPreview.isVisible = false
-            binding.ivCameraPlaceholderIcon.isVisible = true
-            binding.tvCameraGuideHint.text = if (currentSideIsFront) {
-                "Đặt MẶT TRƯỚC thẻ CCCD vào khung hình (hoặc chọn ảnh từ máy)"
-            } else {
-                "Đặt MẶT SAU thẻ CCCD có mã QR vào khung hình"
-            }
-        }
-
-        val frontStatus = if (frontImageUrl != null) "Đã lưu" else "Chưa chụp"
-        val backStatus = if (backImageUrl != null) "Đã lưu" else "Chưa chụp"
-        binding.tvCaptureProgress.text = "Mặt trước: $frontStatus • Mặt sau: $backStatus"
-    }
-
-    private fun showPhotoSourceDialog() {
-        val sideLabel = if (currentSideIsFront) "mặt trước" else "mặt sau"
-        AlertDialog.Builder(requireContext())
-            .setTitle("Chọn ảnh $sideLabel CCCD")
-            .setItems(arrayOf("Chọn ảnh từ thư viện máy", "Nhập link URL ảnh (HTTP/HTTPS)")) { _, which ->
-                if (which == 0) {
-                    pickImageLauncher.launch("image/*")
-                } else {
-                    val input = EditText(requireContext()).apply {
-                        hint = "https://..."
-                        setPadding(36, 24, 36, 24)
-                    }
-                    AlertDialog.Builder(requireContext())
-                        .setTitle("Nhập link ảnh $sideLabel CCCD")
-                        .setView(input)
-                        .setPositiveButton("Lưu") { _, _ ->
-                            val url = input.text?.toString()?.trim().orEmpty()
-                            if (Regex("https?://\\S+").matches(url)) {
-                                if (currentSideIsFront) frontImageUrl = url else backImageUrl = url
-                                updateSideUi()
-                            } else {
-                                Toast.makeText(requireContext(), getString(R.string.rc_incident_invalid_link), Toast.LENGTH_SHORT).show()
-                            }
-                        }
-                        .setNegativeButton(getString(R.string.cancel), null)
-                        .show()
-                }
-            }
-            .setNegativeButton(getString(R.string.cancel), null)
-            .show()
     }
 
     private fun launchQrScanner() {
@@ -646,12 +549,12 @@ class GuestStayFormFragment : Fragment(R.layout.fragment_guest_stay_form) {
             note = note,
             consentConfirmed = true,
             qrVerified = qrVerified,
-            frontImageUrl = frontImageUrl,
-            backImageUrl = backImageUrl,
             chipVerified = chipVerified,
             guestAddress = guestAddress
         )
-        viewModel.createGuestStay(req)
+        photos.submit(binding.btnSubmitGuestStay) { urls ->
+            viewModel.createGuestStay(req.copy(frontImageUrl = urls[GUEST_FRONT], backImageUrl = urls[GUEST_BACK]))
+        }
     }
 
     override fun onResume() {

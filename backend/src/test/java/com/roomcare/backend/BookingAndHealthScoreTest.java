@@ -36,6 +36,7 @@ class BookingAndHealthScoreTest {
     @Mock private TenantRepository tenantRepository;
     @Mock private IncidentRepository incidentRepository;
     @Mock private NotificationService notificationService;
+    @Mock private ImageService images;
     @Mock private HealthScoreService healthScoreService;
 
     @InjectMocks private RoomService roomService;

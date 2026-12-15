@@ -28,6 +28,7 @@ public class IncidentService {
     private final BookingRequestRepository bookingRequestRepository;
     private final RoomRepository roomRepository;
     private final HealthScoreService healthScoreService;
+    private final ImageService images;
 
     @Transactional(readOnly = true)
     public PageResponse<IncidentResponse> list(User user, Incident.Status status, int page, int size) {
@@ -66,7 +67,7 @@ public class IncidentService {
         incident.setTitle(request.title().trim());
         incident.setDescription(request.description().trim());
         incident.setPriority(request.priority());
-        incident.setImageUrl(request.imageUrl());
+        incident.setImageUrl(images.reference(request.imageUrl(), UploadedImage.Purpose.INCIDENT, user.getId()));
         incidents.saveAndFlush(incident);
 
         if (resolvedRoom != null && healthScoreService != null) {
@@ -94,8 +95,9 @@ public class IncidentService {
             throw new RuntimeException("Sự cố đã hoàn tất");
         }
         boolean hasDescription = request.description() != null && !request.description().isBlank();
-        if (!hasDescription && request.imageUrl() == null) {
-            throw new RuntimeException("Vui lòng nhập mô tả bổ sung hoặc liên kết ảnh");
+        if (!hasDescription && (request.imageUrl() == null ||
+                (request.imageUrl().isBlank() && incident.getImageUrl() == null))) {
+            throw new RuntimeException("Vui lòng nhập mô tả bổ sung hoặc cập nhật ảnh");
         }
         if (hasDescription) {
             String description = incident.getDescription() + "\n\n" + request.description().trim();
@@ -105,7 +107,7 @@ public class IncidentService {
             incident.setDescription(description);
         }
         if (request.imageUrl() != null) {
-            incident.setImageUrl(request.imageUrl());
+            incident.setImageUrl(images.reference(request.imageUrl(), UploadedImage.Purpose.INCIDENT, user.getId()));
         }
         incidents.flush();
         return IncidentResponse.from(incident);
