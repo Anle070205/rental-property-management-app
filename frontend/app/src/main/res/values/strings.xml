@@ -1,0 +1,435 @@
+<resources>
+    <string name="app_name">RoomCare</string>
+    
+    <!-- Common -->
+    <string name="save">Lưu</string>
+    <string name="cancel">Hủy</string>
+    <string name="delete">Xóa</string>
+    <string name="edit">Sửa</string>
+    <string name="search">Tìm kiếm</string>
+    <string name="filter">Lọc</string>
+    <string name="loading">Đang tải...</string>
+    <string name="error">Lỗi</string>
+    <string name="success">Thành công</string>
+    <string name="confirm">Xác nhận</string>
+    <string name="yes">Có</string>
+    <string name="no">Không</string>
+    <string name="arrow_forward">Mũi tên tiếp</string>
+    <string name="management">Quản lý</string>
+    
+    <!-- Dashboard -->
+    <string name="landlord_dashboard">Dashboard Chủ nhà</string>
+    <string name="landlord_dashboard_subtitle">Quản lý nhà trọ và người thuê</string>
+    <string name="tenant_dashboard">Dashboard Người thuê</string>
+    
+    <!-- Room Management -->
+    <string name="room_management">Quản lý phòng</string>
+    <string name="room_management_desc">Thêm, sửa, xóa và theo dõi phòng trọ</string>
+    <string name="room_list">Danh sách phòng</string>
+    <string name="room_detail">Chi tiết phòng</string>
+    <string name="room_form">Form phòng</string>
+    <string name="add_room">Thêm phòng mới</string>
+    <string name="edit_room">Chỉnh sửa phòng</string>
+    <string name="room_number">Số phòng</string>
+    <string name="floor">Tầng</string>
+    <string name="area_m2">Diện tích (m²)</string>
+    <string name="price_per_month">Giá thuê/tháng</string>
+    <string name="deposit">Tiền đặt cọc</string>
+    <string name="max_occupants">Số người tối đa</string>
+    <string name="amenities">Tiện nghi</string>
+    <string name="status">Trạng thái</string>
+    <string name="description">Mô tả</string>
+    <string name="description_optional">Mô tả (tùy chọn)</string>
+    <string name="property">Nhà/Tòa</string>
+    <string name="select_property">Chọn nhà/tòa</string>
+    <string name="select_property_first">Vui lòng chọn nhà/tòa trước</string>
+    <string name="property_selected">Đã chọn nhà/tòa</string>
+    <string name="no_properties">Chưa có nhà/tòa nào</string>
+    
+    <!-- Room Status -->
+    <string name="status_vacant">Trống</string>
+    <string name="status_occupied">Đang thuê</string>
+    <string name="status_expiring_soon">Sắp hết hạn</string>
+    <string name="status_needs_attention">Cần chú ý</string>
+    <string name="status_maintenance">Đang bảo trì</string>
+    
+    <!-- Room Messages -->
+    <string name="room_created">Đã tạo phòng thành công</string>
+    <string name="room_updated">Đã cập nhật phòng thành công</string>
+    <string name="room_deleted">Đã xóa phòng thành công</string>
+    <string name="confirm_delete_room">Bạn có chắc muốn xóa phòng này?</string>
+    <string name="confirm_delete_room_message">Phòng %1$s sẽ bị xóa vĩnh viễn. Hành động này không thể hoàn tác.</string>
+    <string name="no_rooms">Chưa có phòng nào</string>
+    <string name="no_rooms_desc">Nhấn nút + để thêm phòng mới</string>
+    <string name="search_rooms">Tìm kiếm phòng...</string>
+    
+    <!-- Room Filters -->
+    <string name="filter_by_status">Lọc theo trạng thái</string>
+    <string name="filter_by_price">Lọc theo giá</string>
+    <string name="filter_by_floor">Lọc theo tầng</string>
+    <string name="clear_filters">Xóa bộ lọc</string>
+    <string name="all_status">Tất cả</string>
+    
+    <!-- Tenant Management -->
+    <string name="tenant_management">Quản lý người thuê</string>
+    <string name="tenant_management_desc">Quản lý thông tin và hợp đồng người thuê</string>
+    <string name="tenant_list">Danh sách người thuê</string>
+    <string name="tenant_detail">Chi tiết người thuê</string>
+    <string name="tenant_form">Form người thuê</string>
+    <string name="add_tenant">Thêm người thuê</string>
+    <string name="edit_tenant">Chỉnh sửa người thuê</string>
+    <string name="full_name">Họ và tên</string>
+    <string name="phone">Số điện thoại</string>
+    <string name="email">Email</string>
+    <string name="email_optional">Email (tùy chọn)</string>
+    <string name="id_card">CMND/CCCD</string>
+    <string name="move_in_date">Ngày vào ở</string>
+    <string name="select_move_in_date">Chọn ngày vào ở</string>
+    <string name="emergency_contact">Liên hệ khẩn cấp</string>
+    <string name="emergency_contact_optional">Liên hệ khẩn cấp (tùy chọn)</string>
+    <string name="notes">Ghi chú</string>
+    <string name="notes_optional">Ghi chú (tùy chọn)</string>
+    <string name="room_info">Thông tin phòng</string>
+    <string name="tenant_info">Thông tin người thuê</string>
+    
+    <!-- Tenant Messages -->
+    <string name="tenant_created">Đã thêm người thuê thành công</string>
+    <string name="tenant_updated">Đã cập nhật người thuê thành công</string>
+    <string name="tenant_deleted">Đã xóa người thuê thành công</string>
+    <string name="confirm_delete_tenant">Bạn có chắc muốn xóa người thuê này?</string>
+    <string name="confirm_delete_tenant_message">Người thuê %1$s sẽ bị xóa. Hành động này không thể hoàn tác.</string>
+    <string name="no_tenants">Chưa có người thuê nào</string>
+    <string name="no_tenants_desc">Nhấn nút + để thêm người thuê</string>
+    <string name="search_tenants">Tìm kiếm người thuê...</string>
+    
+    <!-- Property Info -->
+    <string name="property_name">Tên nhà/tòa</string>
+    <string name="property_address">Địa chỉ</string>
+    <string name="tenant_date_of_birth">Ngày sinh</string>
+    
+    <!-- Validation Errors -->
+    <string name="error_room_number_required">Vui lòng nhập số phòng</string>
+    <string name="error_floor_required">Vui lòng nhập số tầng</string>
+    <string name="error_area_required">Vui lòng nhập diện tích</string>
+    <string name="error_area_invalid">Diện tích không hợp lệ</string>
+    <string name="error_price_required">Vui lòng nhập giá thuê</string>
+    <string name="error_price_invalid">Giá thuê không hợp lệ</string>
+    <string name="error_max_occupants_required">Vui lòng nhập số người tối đa</string>
+    <string name="error_max_occupants_invalid">Số người không hợp lệ</string>
+    <string name="error_select_property">Vui lòng chọn nhà/tòa</string>
+    <string name="error_select_room">Vui lòng chọn phòng</string>
+    
+    <string name="error_full_name_required">Vui lòng nhập họ tên</string>
+    <string name="error_phone_required">Vui lòng nhập số điện thoại</string>
+    <string name="error_phone_invalid">Số điện thoại không hợp lệ</string>
+    <string name="error_email_invalid">Email không hợp lệ</string>
+    <string name="error_id_card_required">Vui lòng nhập CMND/CCCD</string>
+    <string name="error_move_in_date_required">Vui lòng chọn ngày vào ở</string>
+    
+    <!-- Network Errors -->
+    <string name="error_network">Lỗi kết nối mạng</string>
+    <string name="error_server">Lỗi máy chủ</string>
+    <string name="error_unknown">Đã xảy ra lỗi không xác định</string>
+    <string name="error_unauthorized">Phiên đăng nhập hết hạn</string>
+    <string name="error_loading">Không thể tải dữ liệu</string>
+    
+    <!-- Actions -->
+    <string name="action_retry">Thử lại</string>
+    <string name="action_add">Thêm</string>
+    <string name="action_refresh">Làm mới</string>
+    <string name="action_view">Xem</string>
+    <string name="action_call">Gọi điện</string>
+    
+    <!-- Date Format -->
+    <string name="date_format">dd/MM/yyyy</string>
+    
+    <!-- Currency -->
+    <string name="currency_format">%1$s ₫</string>
+    <string name="vnd">₫</string>
+
+    <string name="rc_profile">Hồ sơ cá nhân</string>
+    <string name="rc_phone">Số điện thoại</string>
+    <string name="rc_full_name">Họ và tên</string>
+    <string name="rc_tenant">Người thuê</string>
+    <string name="rc_landlord">Chủ nhà</string>
+    <string name="rc_retry">Thử lại</string>
+    <string name="rc_save">Lưu</string>
+    <string name="rc_saved">Đã lưu thay đổi</string>
+    <string name="rc_logout">Đăng xuất</string>
+    <string name="rc_logout_confirm">Bạn có muốn đăng xuất khỏi RoomCare?</string>
+    <string name="rc_change_password">Đổi mật khẩu</string>
+    <string name="rc_current_password">Mật khẩu hiện tại</string>
+    <string name="rc_new_password">Mật khẩu mới</string>
+    <string name="rc_required">Vui lòng nhập thông tin</string>
+    <string name="rc_password_length">Mật khẩu phải có ít nhất 6 ký tự</string>
+    <string name="rc_notifications">Thông báo</string>
+    <string name="rc_no_notifications">Chưa có thông báo</string>
+    <string name="rc_notification_filter">Nhóm thông báo</string>
+    <string name="rc_unread">Chưa đọc</string>
+    <string name="rc_read_all">Đọc tất cả</string>
+    <string name="rc_load_more">Tải thêm</string>
+    <string name="rc_notification_unread_marker">●</string>
+    <string-array name="rc_notification_types">
+        <item>Tất cả nhóm</item>
+        <item>Hóa đơn</item>
+        <item>Hợp đồng</item>
+        <item>Thanh toán</item>
+        <item>Sự cố</item>
+        <item>Bảo trì</item>
+        <item>Hệ thống</item>
+    </string-array>
+    <string name="rc_incidents">Báo sự cố</string>
+    <string name="rc_incident_detail">Chi tiết sự cố</string>
+    <string name="rc_report_incident">Báo sự cố mới</string>
+    <string name="rc_supplement_incident">Bổ sung thông tin</string>
+    <string name="rc_incident_title">Tiêu đề</string>
+    <string name="rc_incident_type">Loại sự cố</string>
+    <string name="rc_incident_priority">Mức ưu tiên</string>
+    <string name="rc_incident_description">Mô tả sự cố</string>
+    <string name="rc_incident_image">Liên kết ảnh (không bắt buộc)</string>
+    <string name="rc_incident_invalid_link">Liên kết ảnh phải dùng HTTP hoặc HTTPS</string>
+    <string name="rc_incident_requires_supplement">Vui lòng nhập mô tả bổ sung hoặc liên kết ảnh</string>
+    <string name="rc_incident_saved">Đã lưu sự cố</string>
+    <string name="rc_no_incidents">Chưa có sự cố</string>
+    <string name="rc_all_incidents">Tất cả trạng thái</string>
+    <string name="rc_incident_filter">Lọc theo trạng thái</string>
+    <string name="rc_landlord_response">Phản hồi của chủ nhà</string>
+    <string name="rc_no_landlord_response">Chưa có phản hồi</string>
+    <string name="rc_incident_created">Thời gian báo: %1$s</string>
+    <string name="rc_incident_updated">Cập nhật: %1$s</string>
+    <string name="rc_incident_step_done">✓ %1$s</string>
+    <string name="rc_incident_step_pending">○ %1$s</string>
+    <string-array name="rc_incident_types">
+        <item>Điện</item>
+        <item>Nước</item>
+        <item>Thiết bị</item>
+        <item>An ninh</item>
+        <item>Khác</item>
+    </string-array>
+    <string-array name="rc_incident_priorities">
+        <item>Thấp</item>
+        <item>Trung bình</item>
+        <item>Cao</item>
+        <item>Khẩn cấp</item>
+    </string-array>
+    <string-array name="rc_incident_status">
+        <item>Đã tiếp nhận</item>
+        <item>Đang xử lý</item>
+        <item>Hoàn tất</item>
+    </string-array>
+    <string name="rc_tenant_home">Trang chủ người thuê</string>
+    <string name="rc_tenant_greeting">Xin chào, %1$s</string>
+    <string name="rc_active_room">Phòng đang thuê</string>
+    <string name="rc_no_active_room">Chưa có phòng đang thuê</string>
+    <string name="rc_tenant_amount_due">Số tiền cần thanh toán</string>
+    <string name="rc_no_amount_due">Chưa có khoản cần thanh toán</string>
+    <string name="rc_tenant_due_date">Hạn thanh toán: %1$s</string>
+    <string name="rc_notifications_with_count">Thông báo · %1$d chưa đọc</string>
+    <string name="rc_tenant_sample">Thông tin phòng và thanh toán có thể là dữ liệu mẫu.</string>
+    <string name="rc_my_room">Phòng của tôi</string>
+    <string name="rc_room_address">Địa chỉ: %1$s</string>
+    <string name="rc_room_rent">Giá thuê: %1$s</string>
+    <string name="rc_room_amenities">Tiện ích: %1$s</string>
+    <string name="rc_room_landlord">Liên hệ chủ nhà: %1$s</string>
+    <string name="rc_call_landlord">Gọi chủ nhà</string>
+    <string name="rc_dial_unavailable">Thiết bị không có ứng dụng gọi điện</string>
+    <string name="rc_my_contract">Hợp đồng của tôi</string>
+    <string name="rc_no_contract">Chưa có hợp đồng</string>
+    <string name="rc_contract_active">Đang hiệu lực</string>
+    <string name="rc_contract_expired">Hết hạn</string>
+    <string name="rc_contract_terminated">Đã chấm dứt</string>
+    <string name="rc_contract_pending">Chờ xác nhận</string>
+    <string name="rc_contract_status">Trạng thái: %1$s</string>
+    <string name="rc_contract_start">Ngày bắt đầu: %1$s</string>
+    <string name="rc_contract_end">Ngày kết thúc: %1$s</string>
+    <string name="rc_contract_deposit">Tiền cọc: %1$s</string>
+    <string name="rc_contract_terms">Điều khoản</string>
+    <string name="rc_contract_renew">Yêu cầu gia hạn</string>
+    <string name="rc_contract_confirm_renew">Gửi yêu cầu gia hạn hợp đồng này cho chủ nhà?</string>
+    <string name="rc_contract_renew_sent">Đã gửi yêu cầu gia hạn</string>
+    <string name="rc_tenant_portal_sample">Dữ liệu minh họa</string>
+    <string name="rc_tenant_invoices">Hóa đơn</string>
+    <string name="rc_invoice_detail">Chi tiết hóa đơn</string>
+    <string name="rc_invoice_month_hint">Tháng (YYYY-MM)</string>
+    <string name="rc_invoice_month_error">Nhập tháng theo định dạng YYYY-MM</string>
+    <string name="rc_invoice_all_status">Tất cả trạng thái</string>
+    <string name="rc_invoice_filter">Lọc</string>
+    <string name="rc_invoice_empty">Chưa có hóa đơn</string>
+    <string name="rc_invoice_month">Kỳ hóa đơn: %1$s</string>
+    <string name="rc_invoice_charge">%1$s: %2$s</string>
+    <string name="rc_invoice_rent">Tiền phòng</string>
+    <string name="rc_invoice_electricity">Điện</string>
+    <string name="rc_invoice_water">Nước</string>
+    <string name="rc_invoice_internet">Internet</string>
+    <string name="rc_invoice_service">Dịch vụ</string>
+    <string name="rc_invoice_other">Phát sinh</string>
+    <string name="rc_invoice_previous_debt">Nợ cũ</string>
+    <string name="rc_invoice_discount">Giảm trừ</string>
+    <string name="rc_invoice_total">Tổng cộng</string>
+    <string name="rc_invoice_paid">Đã thanh toán</string>
+    <string name="rc_invoice_remaining">Còn phải trả</string>
+    <string-array name="rc_invoice_status">
+        <item>Chưa thanh toán</item>
+        <item>Thanh toán một phần</item>
+        <item>Đã thanh toán</item>
+        <item>Quá hạn</item>
+    </string-array>
+    <string name="rc_payment_history">Lịch sử thanh toán</string>
+    <string name="rc_payment_qr">Thanh toán bằng mã QR</string>
+    <string name="rc_payment_qr_image">Mã QR thanh toán</string>
+    <string name="rc_payment_copy_account">Sao chép số tài khoản</string>
+    <string name="rc_payment_copy_content">Sao chép nội dung</string>
+    <string name="rc_payment_copied">Đã sao chép</string>
+    <string name="rc_payment_bank">Ngân hàng: %1$s</string>
+    <string name="rc_payment_account">Số tài khoản: %1$s</string>
+    <string name="rc_payment_amount">Số tiền: %1$s</string>
+    <string name="rc_payment_content">Nội dung chuyển khoản: %1$s</string>
+    <string name="rc_payment_instructions">Quét mã trong ứng dụng ngân hàng. Kiểm tra số tài khoản, số tiền và nội dung trước khi chuyển. Trạng thái hóa đơn cập nhật sau khi khoản thanh toán được xác nhận.</string>
+    <string name="rc_payment_sample">Mã QR minh họa. Vui lòng không chuyển tiền.</string>
+    <string name="rc_payment_qr_error">Không tạo được mã QR. Bạn vẫn có thể xem thông tin chuyển khoản.</string>
+    <string name="rc_payment_history_empty">Chưa có giao dịch</string>
+    <string name="rc_payment_method_cash">Tiền mặt</string>
+    <string name="rc_payment_method_transfer">Chuyển khoản</string>
+    <string name="rc_payment_status_confirmed">Đã xác nhận</string>
+    <string name="rc_payment_status_pending">Chờ xác nhận</string>
+    <string name="rc_payment_status_failed">Thất bại</string>
+    <string name="rc_payment_time_missing">Chưa có thời gian xác nhận</string>
+    <string name="rc_tenant_tab_home">Trang chủ</string>
+    <string name="rc_tenant_tab_room">Phòng</string>
+    <string name="rc_tenant_tab_my_room">Phòng tôi</string>
+    <string name="rc_landlord_tab_debt">Công nợ</string>
+    <string name="rc_tenant_tab_profile">Cá nhân</string>
+    <string name="rc_home_hello">Chào buổi sáng,</string>
+    <string name="rc_brand_tagline">Quản lý nhà trọ gọn gàng, an tâm mỗi ngày</string>
+    <string name="rc_security_note">Dữ liệu của bạn được mã hóa và bảo mật</string>
+    <string name="rc_home_updates">Cập nhật cho bạn</string>
+    <string name="rc_home_shortcuts">Thao tác nhanh</string>
+    <string name="rc_home_contract">Hợp đồng</string>
+    <string name="rc_home_view_invoices">Xem hóa đơn</string>
+    <string name="rc_profile_settings">Tài khoản và bảo mật</string>
+    <string name="rc_notification_done_title">Bạn đã xem hết rồi</string>
+    <string name="rc_notification_done_body">Thông báo về hóa đơn, thanh toán, hợp đồng và sự cố sẽ xuất hiện tại đây.</string>
+
+    <!-- GĐ4.1: Invoice Management -->
+    <string name="invoice_management">Quản lý hóa đơn</string>
+    <string name="invoice_management_desc">Tạo, theo dõi hóa đơn theo phòng và kỳ thu</string>
+    <string name="invoice_create_single">Tạo 1 phòng</string>
+    <string name="invoice_create_batch">Tạo hàng loạt</string>
+    <string name="invoice_empty">Chưa có hóa đơn nào</string>
+    <string name="invoice_empty_desc">Chọn kỳ tháng hoặc bấm nút Tạo hóa đơn để lập hóa đơn mới</string>
+    <string name="invoice_all_months">Tất cả kỳ</string>
+    <string name="invoice_all_rooms">Tất cả phòng</string>
+    <string name="invoice_status_unpaid">Chưa thu</string>
+    <string name="invoice_status_partial">Thu một phần</string>
+    <string name="invoice_status_paid">Đã thanh toán</string>
+    <string name="invoice_status_overdue">Quá hạn</string>
+
+    <!-- GĐ4.2: Utility Management -->
+    <string name="utility_management">Điện, nước &amp; dịch vụ</string>
+    <string name="utility_management_desc">Ghi chỉ số điện nước và cấu hình đơn giá dịch vụ</string>
+    <string name="utility_empty">Chưa có bản ghi điện nước</string>
+    <string name="utility_save">Lưu chỉ số kỳ này</string>
+    <string name="utility_update">Cập nhật bản ghi</string>
+
+    <!-- GĐ4.3: Invoice Detail & Payment -->
+    <string name="invoice_detail">Chi tiết hóa đơn</string>
+    <string name="record_payment">Xác nhận ghi nhận thanh toán</string>
+    <string name="payment_history">Lịch sử thanh toán &amp; biên nhận</string>
+    <string name="no_payments">Chưa có giao dịch thanh toán nào</string>
+
+    <!-- GĐ4.4: Debt Management -->
+    <string name="debt_management">Quản lý công nợ</string>
+    <string name="debt_management_desc">Tổng hợp công nợ, hóa đơn quá hạn và lịch sử biến động</string>
+    <string name="debt_empty">Không có công nợ nào phù hợp</string>
+    <string name="debt_search_hint">Tìm theo tên phòng, người thuê, SĐT...</string>
+
+    <!-- GĐ4.5: Health Score -->
+    <string name="health_score_title">Health Score phòng</string>
+    <string name="health_score_desc">Đánh giá sức khỏe vận hành phòng theo thang điểm 0-100</string>
+    <string name="health_score_empty">Chưa có dữ liệu Health Score phòng</string>
+
+    <!-- GĐ4.6: Landlord Dashboard -->
+    <string name="dashboard_home_title">Tổng quan Chủ nhà</string>
+    <string name="dashboard_no_attention">Không có phòng nào gặp sự cố hoặc nợ xấu</string>
+    <string name="dashboard_no_expiring">Chưa có hợp đồng sắp hết hạn</string>
+
+    <!-- Marketplace, Booking & Health Score = 100 -->
+    <string name="rc_my_properties">Nhà trọ của tôi</string>
+    <string name="rc_add_property">Thêm nhà trọ</string>
+    <string name="rc_edit_property">Cập nhật nhà trọ</string>
+    <string name="rc_property_saved">Đã lưu thông tin nhà trọ</string>
+    <string name="rc_default_health_score_title">Health Score mặc định: 100/100</string>
+    <string name="rc_default_health_score_desc">Mọi phòng mới đều bắt đầu ở mức 100 điểm làm cơ sở đánh giá khi người thuê báo cáo hư hỏng/sự cố.</string>
+    <string name="rc_error_floor_invalid">Số tầng phải lớn hơn hoặc bằng 0</string>
+    <string name="rc_error_deposit_required">Vui lòng nhập tiền đặt cọc</string>
+    <string name="rc_error_deposit_invalid">Tiền đặt cọc phải lớn hơn hoặc bằng 0</string>
+    <string name="rc_error_amount_invalid">Số tiền phải lớn hơn hoặc bằng 0</string>
+    <string name="rc_browse_properties">Tìm nhà trọ &amp; Đặt phòng</string>
+    <string name="rc_my_bookings">Yêu cầu đặt phòng &amp; Liên hệ</string>
+    <string name="rc_booking_requests">Đặt phòng &amp; Liên hệ</string>
+    <string name="rc_no_booking_requests">Chưa có yêu cầu đặt phòng hoặc liên hệ nào</string>
+    <string name="rc_booking_updated">Đã cập nhật phản hồi yêu cầu</string>
+    <string name="rc_booking_cancelled">Đã hủy yêu cầu</string>
+    <string name="rc_landlord_note_hint">Ghi chú phản hồi cho người thuê (tùy chọn)</string>
+    <string name="rc_no_room_badge">Chưa có phòng</string>
+    <string name="rc_tenant_health_score_explain">Điểm tình trạng phòng mặc định 100/100 cho phòng mới. Khi phát sinh hư hỏng hoặc sự cố trong quá trình thuê, điểm sẽ được đối chiếu và trừ theo mức độ thực tế.</string>
+    <string name="rc_contact_landlord">Liên hệ chủ nhà</string>
+    <string name="rc_book_room_now">Đặt phòng ngay</string>
+    <string name="rc_booking_already_pending">Đã gửi yêu cầu đặt phòng</string>
+    <string name="rc_contact_message_hint">Nội dung liên hệ / hẹn xem phòng</string>
+    <string name="rc_send_request">Gửi yêu cầu</string>
+    <string name="rc_move_in_date_hint">Ngày dự kiến dọn vào (yyyy-MM-dd)</string>
+    <string name="rc_confirm_booking">Gửi yêu cầu đặt phòng</string>
+    <string name="rc_booking_sent_success">Đã gửi yêu cầu đặt phòng tới chủ nhà</string>
+    <string name="rc_contact_sent_success">Đã gửi tin nhắn liên hệ tới chủ nhà</string>
+    <string name="rc_view_requests">Xem yêu cầu</string>
+
+    <!-- Email / Phone OTP Verification & Password Reset -->
+    <string name="rc_send_verify_code_email">Gửi mã xác thực</string>
+    <string name="rc_send_verify_code_phone">Gửi mã OTP</string>
+    <string name="rc_verify_now">Xác thực ngay</string>
+    <string name="rc_register_check_gmail">Đã gửi mã OTP 6 số tới hộp thư Gmail của bạn.</string>
+    <string name="rc_register_check_sms">Đã gửi mã OTP 6 số qua SMS tới số điện thoại của bạn.</string>
+    <string name="rc_verify_subtitle">Xác thực qua Gmail</string>
+    <string name="rc_verify_subtitle_phone">Xác thực qua SMS</string>
+    <string name="rc_verify_otp_title">Xác thực Gmail</string>
+    <string name="rc_verify_otp_title_phone">Xác thực Số điện thoại</string>
+    <string name="rc_verify_otp_desc">Nhập mã OTP 6 chữ số vừa được gửi đến địa chỉ Gmail:</string>
+    <string name="rc_verify_otp_desc_phone">Nhập mã OTP 6 chữ số vừa gửi qua SMS đến số điện thoại:</string>
+    <string name="rc_otp_label">Mã xác thực OTP (6 chữ số) *</string>
+    <string name="rc_verify_button">Xác thực &amp; kích hoạt</string>
+    <string name="rc_resend_button">Gửi lại mã</string>
+    <string name="rc_resend_countdown">Gửi lại mã (%1$ds)</string>
+    <string name="rc_switch_register_method">Đổi phương thức</string>
+    <string name="rc_switch_method">Đổi phương thức</string>
+    <string name="rc_back_to_login">← Đăng nhập</string>
+    <string name="rc_verify_tip_email">Kiểm tra hộp thư đến hoặc thư mục Spam trên Gmail. Mã OTP có hiệu lực trong 5 phút và chỉ dùng 1 lần.</string>
+    <string name="rc_verify_tip_phone">Kiểm tra tin nhắn SMS trên điện thoại của bạn. Mã OTP có hiệu lực trong 5 phút và chỉ dùng 1 lần.</string>
+    <string name="rc_verify_success">Xác thực tài khoản thành công! Vui lòng đăng nhập.</string>
+    <string name="rc_forgot_otp_sent">Nếu thông tin tồn tại trong hệ thống, mã OTP đã được gửi đến bạn.</string>
+    <string name="rc_reset_subtitle">Khôi phục mật khẩu OTP</string>
+    <string name="rc_reset_title">Đặt lại mật khẩu</string>
+    <string name="rc_reset_desc_email">Nhập mã OTP 6 chữ số vừa gửi đến Gmail:</string>
+    <string name="rc_reset_desc_phone">Nhập mã OTP 6 chữ số vừa gửi qua SMS đến số điện thoại:</string>
+    <string name="rc_reset_desc_step2">Mã OTP hợp lệ. Hãy tạo mật khẩu mới cho tài khoản:</string>
+    <string name="rc_reset_step1_label">Bước 1/2 • Xác minh mã OTP 6 số</string>
+    <string name="rc_reset_step2_label">Bước 2/2 • Tạo mật khẩu mới</string>
+    <string name="rc_verify_otp_button">Xác nhận mã OTP</string>
+    <string name="rc_verify_otp_success">Xác minh OTP thành công! Vui lòng nhập mật khẩu mới.</string>
+    <string name="rc_new_password_hint">Mật khẩu mới *</string>
+    <string name="rc_confirm_new_password_hint">Xác nhận mật khẩu mới *</string>
+    <string name="rc_password_rule">Tối thiểu 6 ký tự, không dùng lại mật khẩu dễ đoán.</string>
+    <string name="rc_reset_password_button">Đặt lại mật khẩu</string>
+    <string name="rc_reset_password_success">Đặt lại mật khẩu thành công! Vui lòng đăng nhập với mật khẩu mới.</string>
+    <string name="rc_link_contact_button">Bổ sung / xác thực Gmail hoặc SĐT</string>
+    <string name="rc_not_linked_email">Chưa liên kết Gmail</string>
+    <string name="rc_not_linked_phone">Chưa liên kết SĐT</string>
+    <string name="rc_admin">Quản trị viên</string>
+    <string name="rc_tenant_debt_title">Công nợ của tôi</string>
+    <string name="rc_health_detail_title">Chi tiết Health Score</string>
+    <string name="rc_pay_now">Thanh toán ngay</string>
+    <string name="rc_download_contract">Tải xuống hợp đồng (PDF)</string>
+    <string name="rc_download_receipt">Xem &amp; tải biên lai (PDF)</string>
+    <string name="rc_export_success">Đã xuất file %1$s thành công</string>
+</resources>
+
