@@ -12,6 +12,7 @@ import com.example.rental_property_management_app.databinding.ItemMarketplaceRoo
 import com.example.rental_property_management_app.models.MarketplaceRoom
 import com.example.rental_property_management_app.models.RoomStatus
 import com.example.rental_property_management_app.utils.CurrencyUtils
+import com.example.rental_property_management_app.utils.ImageLoader
 
 class TenantMarketplaceRoomAdapter(
     private val onRoomClick: (MarketplaceRoom) -> Unit
@@ -37,6 +38,7 @@ class TenantMarketplaceRoomAdapter(
         fun bind(room: MarketplaceRoom) {
             val ctx = binding.root.context
             binding.apply {
+                ImageLoader.load(ivRoomPhoto, room.imageUrl, hideOnFailure = true, thumbnail = true)
                 tvRoomCode.text = "Phòng ${room.roomCode}"
                 tvRoomMeta.text = "Tầng ${room.floor} • ${room.area.stripTrailingZeros().toPlainString()} m² • Tối đa ${room.capacity} người"
                 tvRentPrice.text = "${CurrencyUtils.formatVND(room.rentPrice)}/tháng"

@@ -148,28 +148,10 @@
                         android:orientation="horizontal">
 
                         <TextView
-                            android:id="@+id/btnSideFront"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:background="@drawable/rc_badge"
-                            android:paddingHorizontal="10dp"
-                            android:paddingVertical="5dp"
-                            android:text="1/2 Mặt trước"
-                            android:textColor="@color/rc_brand"
-                            android:textSize="11sp"
-                            android:textStyle="bold" />
-
-                        <TextView
-                            android:id="@+id/btnSideBack"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="8dp"
-                            android:background="@color/rc_camera_frame"
-                            android:paddingHorizontal="10dp"
-                            android:paddingVertical="5dp"
-                            android:text="2/2 Mặt sau (QR)"
+                            android:text="Quét mã QR trên CCCD"
                             android:textColor="@color/white"
-                            android:textSize="11sp"
                             android:textStyle="bold" />
 
                         <View
@@ -199,14 +181,6 @@
                         android:padding="14dp">
 
                         <ImageView
-                            android:id="@+id/ivActiveCccdPreview"
-                            android:layout_width="160dp"
-                            android:layout_height="96dp"
-                            android:contentDescription="Xem trước CCCD"
-                            android:scaleType="centerCrop"
-                            android:visibility="gone" />
-
-                        <ImageView
                             android:id="@+id/ivCameraPlaceholderIcon"
                             android:layout_width="40dp"
                             android:layout_height="40dp"
@@ -220,48 +194,28 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="8dp"
                             android:gravity="center"
-                            android:text="Căn chỉnh thẻ CCCD vào khung hình (Quét mã QR hoặc chọn ảnh mặt trước/sau)"
+                            android:text="Đưa mã QR vào khung hình khi mở máy ảnh"
                             android:textColor="@color/rc_camera_hint"
                             android:textSize="12sp" />
                     </LinearLayout>
 
-                    <TextView
-                        android:id="@+id/tvCaptureProgress"
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnScanCccdCamera"
+                        style="@style/RoomCare.Button"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
-                        android:text="Mặt trước: Chưa chụp • Mặt sau: Chưa chụp"
-                        android:textColor="@color/white"
-                        android:textSize="11sp" />
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
-                        android:orientation="horizontal">
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnScanCccdCamera"
-                            style="@style/RoomCare.Button"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_marginEnd="6dp"
-                            android:layout_weight="1"
-                            android:text="Quét QR CCCD"
-                            android:textSize="12sp"
-                            app:icon="@drawable/ic_qr_code" />
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnPickCccdPhoto"
-                            style="@style/RoomCare.Button.Secondary"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="6dp"
-                            android:layout_weight="1"
-                            android:text="Ảnh mặt trước"
-                            android:textSize="12sp" />
-                    </LinearLayout>
+                        android:text="Quét QR CCCD"
+                        app:icon="@drawable/ic_qr_code" />
                 </LinearLayout>
+
+                <include
+                    android:id="@+id/frontPhoto"
+                    layout="@layout/view_photo_field" />
+
+                <include
+                    android:id="@+id/backPhoto"
+                    layout="@layout/view_photo_field" />
 
                 <TextView
                     android:id="@+id/tvQrScanStatus"

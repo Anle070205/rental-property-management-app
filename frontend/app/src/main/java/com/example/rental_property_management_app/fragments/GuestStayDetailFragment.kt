@@ -15,6 +15,7 @@ import com.example.rental_property_management_app.databinding.FragmentGuestStayD
 import com.example.rental_property_management_app.models.GuestStayResponse
 import com.example.rental_property_management_app.models.guestStayRelationshipLabel
 import com.example.rental_property_management_app.models.guestStayStatusLabel
+import com.example.rental_property_management_app.utils.ImageLoader
 import com.example.rental_property_management_app.utils.Resource
 import com.example.rental_property_management_app.viewmodels.GuestStayViewModel
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -140,6 +141,8 @@ class GuestStayDetailFragment : Fragment(R.layout.fragment_guest_stay_detail) {
             item.landlordNote?.let { add("• Phản hồi chủ trọ: $it") }
             item.retentionUntil?.let { add("• Thời hạn lưu dữ liệu đến: ${it.take(10)}") }
         }
+        ImageLoader.load(binding.frontPhoto, item.frontImageUrl, hideOnFailure = true)
+        ImageLoader.load(binding.backPhoto, item.backImageUrl, hideOnFailure = true)
         binding.tvDetails.text = lines.joinToString("\n")
         binding.tvDisclaimer.text = item.legalDisclaimer
             ?: "Thông báo nội bộ RoomCare gửi chủ nhà trọ; không thay thế thủ tục đăng ký tạm trú với cơ quan chức năng."

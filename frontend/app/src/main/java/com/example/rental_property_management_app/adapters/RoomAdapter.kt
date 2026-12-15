@@ -10,6 +10,7 @@ import com.example.rental_property_management_app.R
 import com.example.rental_property_management_app.databinding.ItemRoomBinding
 import com.example.rental_property_management_app.models.RoomResponse
 import com.example.rental_property_management_app.utils.CurrencyUtils
+import com.example.rental_property_management_app.utils.ImageLoader
 
 /**
  * RecyclerView Adapter cho Room List
@@ -39,6 +40,7 @@ class RoomAdapter(
         
         fun bind(room: RoomResponse) {
             binding.apply {
+                ImageLoader.load(ivRoomPhoto, room.imageUrl, hideOnFailure = true, thumbnail = true)
                 // Room code và floor
                 tvRoomCode.text = room.roomCode
                 tvFloor.text = "Tầng ${room.floor}"

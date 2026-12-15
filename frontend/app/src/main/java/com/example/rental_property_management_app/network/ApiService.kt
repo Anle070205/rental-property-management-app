@@ -1,6 +1,8 @@
 package com.example.rental_property_management_app.network
 
 import com.example.rental_property_management_app.models.*
+import okhttp3.MultipartBody
+import okhttp3.ResponseBody
 import retrofit2.Response
 import retrofit2.http.*
 
@@ -8,6 +10,16 @@ import retrofit2.http.*
  * Retrofit API Service Interface
  */
 interface ApiService {
+    @Multipart
+    @POST("api/images")
+    suspend fun uploadImage(
+        @Query("purpose") purpose: ImagePurpose, @Part file: MultipartBody.Part
+    ): Response<ApiResponse<UploadedImage>>
+
+    @Streaming
+    @GET("api/images/{id}")
+    suspend fun image(@Path("id") id: String): Response<ResponseBody>
+
     @GET("api/tenant/invoices/{id}/payment-info")
     suspend fun tenantPaymentInfo(@Path("id") id: Long): Response<ApiResponse<TenantPaymentInfo>>
 

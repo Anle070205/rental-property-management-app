@@ -16,9 +16,11 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.example.rental_property_management_app.R
 import com.example.rental_property_management_app.databinding.FragmentRoomFormBinding
 import com.example.rental_property_management_app.models.CreateRoomRequest
+import com.example.rental_property_management_app.models.ImagePurpose.ROOM
 import com.example.rental_property_management_app.models.RoomResponse
 import com.example.rental_property_management_app.models.RoomStatus
 import com.example.rental_property_management_app.models.UpdateRoomRequest
+import com.example.rental_property_management_app.utils.PhotoForm
 import com.example.rental_property_management_app.viewmodels.PropertyViewModel
 import com.example.rental_property_management_app.viewmodels.RoomViewModel
 import com.google.android.material.chip.Chip
@@ -28,6 +30,7 @@ import java.math.BigDecimal
 
 class RoomFormFragment : Fragment() {
 
+    private val photos = PhotoForm(this, ROOM)
     private var _binding: FragmentRoomFormBinding? = null
     private val binding get() = _binding!!
 
@@ -65,6 +68,7 @@ class RoomFormFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        photos.bind(binding.roomPhoto, ROOM, "Ảnh phòng")
         setupToolbar()
         setupStatusSpinner()
         setupAmenityChips()
@@ -308,7 +312,7 @@ class RoomFormFragment : Fragment() {
         binding.etServiceFee.setText(room.serviceFee?.stripTrailingZeros()?.toPlainString().orEmpty())
         binding.etAmenities.setText(room.amenities.orEmpty())
         syncChipsFromAmenitiesText(room.amenities)
-        binding.etImageUrl.setText(room.imageUrl.orEmpty())
+        photos.existing(ROOM, room.imageUrl)
         binding.etDescription.setText(room.description.orEmpty())
 
         val statusPosition = RoomStatus.values().indexOf(room.status)
@@ -398,14 +402,6 @@ class RoomFormFragment : Fragment() {
         isValid = validateOptionalNonNegative(binding.tilInternetFee, binding.etInternetFee.text?.toString()) && isValid
         isValid = validateOptionalNonNegative(binding.tilServiceFee, binding.etServiceFee.text?.toString()) && isValid
 
-        val imageUrl = binding.etImageUrl.text?.toString()?.trim().orEmpty()
-        if (imageUrl.isNotEmpty() && !Regex("https?://\\S+").matches(imageUrl)) {
-            binding.tilImageUrl.error = getString(R.string.rc_incident_invalid_link)
-            isValid = false
-        } else {
-            binding.tilImageUrl.error = null
-        }
-
         return isValid
     }
 
@@ -442,14 +438,16 @@ class RoomFormFragment : Fragment() {
             capacity = binding.etMaxOccupants.text.toString().trim().toInt(),
             amenities = binding.etAmenities.text.toString().trim().ifEmpty { null },
             description = binding.etDescription.text.toString().trim().ifEmpty { null },
-            imageUrl = binding.etImageUrl.text.toString().trim().ifEmpty { null },
+            imageUrl = null,
             electricityPrice = optionalMoney(binding.etElectricityPrice.text?.toString()),
             waterPrice = optionalMoney(binding.etWaterPrice.text?.toString()),
             internetFee = optionalMoney(binding.etInternetFee.text?.toString()),
             serviceFee = optionalMoney(binding.etServiceFee.text?.toString())
         )
 
-        viewModel.createRoom(request)
+        photos.submit(binding.btnSave) { urls ->
+            viewModel.createRoom(request.copy(imageUrl = urls[ROOM]))
+        }
     }
 
     private fun updateRoom() {
@@ -462,7 +460,7 @@ class RoomFormFragment : Fragment() {
             capacity = binding.etMaxOccupants.text.toString().trim().toInt(),
             amenities = binding.etAmenities.text.toString().trim().ifEmpty { null },
             description = binding.etDescription.text.toString().trim().ifEmpty { null },
-            imageUrl = binding.etImageUrl.text.toString().trim().ifEmpty { null },
+            imageUrl = null,
             status = RoomStatus.values()[binding.spinnerStatus.selectedItemPosition],
             electricityPrice = optionalMoney(binding.etElectricityPrice.text?.toString()),
             waterPrice = optionalMoney(binding.etWaterPrice.text?.toString()),
@@ -470,7 +468,9 @@ class RoomFormFragment : Fragment() {
             serviceFee = optionalMoney(binding.etServiceFee.text?.toString())
         )
 
-        viewModel.updateRoom(args.roomId, request)
+        photos.submit(binding.btnSave) { urls ->
+            viewModel.updateRoom(args.roomId, request.copy(imageUrl = urls[ROOM]))
+        }
     }
 
     private fun showLoading() {

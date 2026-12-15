@@ -6,6 +6,7 @@ import com.roomcare.backend.dto.gueststay.UpdateGuestStayStatusRequest;
 import com.roomcare.backend.entity.*;
 import com.roomcare.backend.repository.*;
 import com.roomcare.backend.service.GuestStayService;
+import com.roomcare.backend.service.ImageService;
 import com.roomcare.backend.service.NotificationService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -61,7 +62,7 @@ class GuestStayTest {
                 notificationService,
                 invoiceRepository,
                 bookingRequestRepository,
-                roomRepository
+                roomRepository, mock(ImageService.class)
         );
 
         landlordUser = new User();

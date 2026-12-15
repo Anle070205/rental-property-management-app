@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingTop="12dp">
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/tilTransferNote"
+        style="@style/RoomCare.Input"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Mã giao dịch / Nội dung đã chuyển">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/etTransferNote"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="text"
+            android:maxLength="1000"
+            android:maxLines="2" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <include
+        android:id="@+id/receipt"
+        layout="@layout/view_photo_field" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnConfirmTransfer"
+        style="@style/RoomCare.Button"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:text="Gửi minh chứng chuyển khoản" />
+</LinearLayout>

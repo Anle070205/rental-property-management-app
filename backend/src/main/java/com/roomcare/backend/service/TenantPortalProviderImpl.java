@@ -15,6 +15,7 @@ import com.roomcare.backend.entity.Contract;
 import com.roomcare.backend.entity.ContractStatus;
 import com.roomcare.backend.entity.Invoice;
 import com.roomcare.backend.entity.InvoiceStatus;
+import com.roomcare.backend.entity.UploadedImage;
 import com.roomcare.backend.entity.NotificationType;
 import com.roomcare.backend.entity.Payment;
 import com.roomcare.backend.entity.Room;
@@ -63,6 +64,7 @@ public class TenantPortalProviderImpl implements TenantPortalProvider {
     private final RoomRepository roomRepository;
     private final BookingRequestRepository bookingRequestRepository;
     private final NotificationService notificationService;
+    private final ImageService images;
 
     @Autowired(required = false)
     private ContractRepository contractRepository;
@@ -544,10 +546,13 @@ public class TenantPortalProviderImpl implements TenantPortalProvider {
         String note = request.note() != null ? request.note().trim() : "";
         String url = request.proofUrl() != null ? request.proofUrl().trim() : "";
         if (note.isEmpty() && url.isEmpty()) {
-            throw new RuntimeException("Vui lòng nhập nội dung giao dịch hoặc liên kết ảnh chứng từ chuyển khoản");
+            throw new RuntimeException("Vui lòng nhập nội dung giao dịch hoặc đính kèm ảnh biên lai");
         }
         invoice.setPaymentProofNote(note.isEmpty() ? null : note);
-        invoice.setPaymentProofUrl(url.isEmpty() ? null : url);
+        if (request.proofUrl() != null) {
+            invoice.setPaymentProofUrl(images.reference(url, UploadedImage.Purpose.PAYMENT_PROOF,
+                    tenant.getUser() != null ? tenant.getUser().getId() : null));
+        }
         invoice.setPaymentProofSubmittedAt(java.time.LocalDateTime.now());
         // Không tự động đổi trạng thái thành PAID - chỉ chủ trọ xác nhận thực thu mới chốt thanh toán
         Invoice saved = invoiceRepository.save(invoice);

@@ -202,7 +202,8 @@ class LandlordTenantContractBillingTest {
         ReflectionTestUtils.setField(invoiceService, "roommateRepository", roommateRepository);
 
         tenantPortalProvider = new TenantPortalProviderImpl(
-                invoiceRepository, paymentRepository, roomRepository, bookingRequestRepository, notificationService);
+                invoiceRepository, paymentRepository, roomRepository, bookingRequestRepository, notificationService,
+                new ImageService(mock(UploadedImageRepository.class), mock(ImageStorage.class)));
         ReflectionTestUtils.setField(tenantPortalProvider, "contractRepository", contractRepository);
         ReflectionTestUtils.setField(tenantPortalProvider, "roommateRepository", roommateRepository);
 
@@ -501,6 +502,7 @@ class LandlordTenantContractBillingTest {
                                 new SubmitPaymentProofRequest("CK VCB FT123456", "https://example.com/bill.png"))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.status").value("UNPAID"))
+                .andExpect(jsonPath("$.data.paymentProofUrl").value("https://example.com/bill.png"))
                 .andExpect(jsonPath("$.data.paymentProofNote").value("CK VCB FT123456"));
 
         // Chủ nhà xác nhận thực thu -> hóa đơn thành PAID, đồng bộ cả 2 phía

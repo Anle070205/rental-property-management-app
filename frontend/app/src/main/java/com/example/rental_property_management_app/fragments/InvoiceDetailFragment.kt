@@ -288,12 +288,12 @@ class InvoiceDetailFragment : Fragment() {
                 tvAdjustmentHistory.visibility = View.GONE
             }
 
-            if (invoice.paymentProofSubmittedAt != null) {
+            if (invoice.paymentProofSubmittedAt != null || !invoice.paymentProofUrl.isNullOrBlank()) {
                 cardPaymentProof.visibility = View.VISIBLE
                 tvPaymentProofInfo.text = buildString {
-                    append("Thời gian gửi: ${invoice.paymentProofSubmittedAt.take(16).replace('T', ' ')}\n")
+                    invoice.paymentProofSubmittedAt?.let { append("Thời gian gửi: ${it.take(16).replace('T', ' ')}\n") }
                     if (!invoice.paymentProofNote.isNullOrBlank()) append("Nội dung CK: ${invoice.paymentProofNote}\n")
-                    if (!invoice.paymentProofUrl.isNullOrBlank()) append("Ảnh/Link chứng từ: ${invoice.paymentProofUrl}\n")
+                    if (!invoice.paymentProofUrl.isNullOrBlank()) append("Chạm vào ảnh để xem biên lai.\n")
                     append("⚠️ Vui lòng kiểm tra sao kê ngân hàng rồi bấm Xác nhận thu tiền để chốt PAID.")
                 }
                 ImageLoader.load(ivPaymentProof, invoice.paymentProofUrl, hideOnFailure = true)

@@ -36,7 +36,9 @@ class IncidentDetailFragment : Fragment(R.layout.fragment_incident_detail) {
         binding.toolbar.setNavigationOnClickListener { findNavController().navigateUp() }
         binding.retry.setOnClickListener { viewModel.loadDetail(incidentId, isLandlord) }
         binding.supplement.setOnClickListener {
-            findNavController().navigate(R.id.incidentFormFragment, bundleOf("incidentId" to incidentId))
+            findNavController().navigate(R.id.incidentFormFragment, bundleOf(
+                "incidentId" to incidentId, "imageUrl" to viewModel.detail.value.data?.imageUrl
+            ))
         }
         binding.btnMarkInProgress.setOnClickListener { updateStatus(IncidentStatus.IN_PROGRESS) }
         binding.btnMarkDone.setOnClickListener { updateStatus(IncidentStatus.DONE) }
@@ -94,8 +96,6 @@ class IncidentDetailFragment : Fragment(R.layout.fragment_incident_detail) {
         binding.created.text = getString(R.string.rc_incident_created, date(incident.createdAt))
         binding.updated.text = getString(R.string.rc_incident_updated, date(incident.updatedAt))
         ImageLoader.load(binding.ivIncidentPhoto, incident.imageUrl, hideOnFailure = true)
-        binding.image.isVisible = !incident.imageUrl.isNullOrBlank()
-        binding.image.text = incident.imageUrl
         binding.response.text = incident.landlordResponse ?: getString(R.string.rc_no_landlord_response)
 
         val ctx = requireContext()

@@ -35,6 +35,14 @@
                     android:importantForAccessibility="no"
                     android:src="@drawable/ic_room"
                     app:tint="@color/rc_brand" />
+
+                <ImageView
+                    android:id="@+id/ivRoomPhoto"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:contentDescription="Ảnh phòng"
+                    android:scaleType="centerCrop"
+                    android:visibility="gone" />
             </FrameLayout>
 
             <LinearLayout

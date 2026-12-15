@@ -13,7 +13,9 @@ import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import com.example.rental_property_management_app.R
 import com.example.rental_property_management_app.databinding.FragmentQrPaymentBinding
+import com.example.rental_property_management_app.models.ImagePurpose.PAYMENT_PROOF
 import com.example.rental_property_management_app.utils.CurrencyUtils
+import com.example.rental_property_management_app.utils.PhotoForm
 import com.example.rental_property_management_app.utils.Resource
 import com.example.rental_property_management_app.viewmodels.TenantInvoiceViewModel
 import com.example.rental_property_management_app.viewmodels.TenantPaymentQr
@@ -22,6 +24,7 @@ import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.launch
 
 class QRPaymentFragment : Fragment(R.layout.fragment_qr_payment) {
+    private val photos = PhotoForm(this, PAYMENT_PROOF)
     private var _binding: FragmentQrPaymentBinding? = null
     private val binding get() = requireNotNull(_binding)
     private val viewModel: TenantPaymentViewModel by viewModels()
@@ -44,20 +47,8 @@ class QRPaymentFragment : Fragment(R.layout.fragment_qr_payment) {
             }
         }
 
-        binding.btnConfirmTransfer.setOnClickListener {
-            val note = binding.etTransferNote.text?.toString()?.trim().orEmpty()
-            val url = binding.etProofUrl.text?.toString()?.trim()?.ifEmpty { null }
-            if (note.isEmpty() && url == null) {
-                binding.tilTransferNote.error = "Vui lòng nhập mã giao dịch hoặc link biên lai"
-                return@setOnClickListener
-            }
-            if (url != null && !Regex("https?://\\S+").matches(url)) {
-                binding.tilProofUrl.error = getString(R.string.rc_incident_invalid_link)
-                return@setOnClickListener
-            }
-            binding.tilTransferNote.error = null
-            binding.tilProofUrl.error = null
-            invoiceViewModel.submitPaymentProof(invoiceId, note.ifEmpty { null }, url)
+        photos.bindProof(binding.proof) { note, url ->
+            invoiceViewModel.submitPaymentProof(invoiceId, note, url)
         }
 
         binding.btnSuccessViewInvoice.setOnClickListener {
@@ -94,11 +85,11 @@ class QRPaymentFragment : Fragment(R.layout.fragment_qr_payment) {
                 when (res) {
                     is Resource.Loading -> {
                         binding.progress.isVisible = true
-                        binding.btnConfirmTransfer.isEnabled = false
+                        binding.proof.btnConfirmTransfer.isEnabled = false
                     }
                     is Resource.Success -> {
                         binding.progress.isVisible = false
-                        binding.btnConfirmTransfer.isEnabled = true
+                        binding.proof.btnConfirmTransfer.isEnabled = true
                         binding.scrollQrContent.isVisible = false
                         binding.layoutPaymentError.isVisible = false
                         binding.layoutPaymentSuccess.isVisible = true
@@ -109,11 +100,12 @@ class QRPaymentFragment : Fragment(R.layout.fragment_qr_payment) {
                             }
                             append("Trạng thái hóa đơn vẫn chờ chủ nhà kiểm tra giao dịch và xác nhận thực thu.")
                         }
+                        photos.reset(PAYMENT_PROOF)
                         invoiceViewModel.resetProofState()
                     }
                     is Resource.Error -> {
                         binding.progress.isVisible = false
-                        binding.btnConfirmTransfer.isEnabled = true
+                        binding.proof.btnConfirmTransfer.isEnabled = true
                         lastErrorFromProof = true
                         binding.scrollQrContent.isVisible = false
                         binding.layoutPaymentSuccess.isVisible = false
@@ -121,7 +113,7 @@ class QRPaymentFragment : Fragment(R.layout.fragment_qr_payment) {
                         binding.error.text = res.message ?: "Không gửi được minh chứng thanh toán"
                     }
                     null -> {
-                        binding.btnConfirmTransfer.isEnabled = true
+                        binding.proof.btnConfirmTransfer.isEnabled = true
                     }
                 }
             }
@@ -141,8 +133,8 @@ class QRPaymentFragment : Fragment(R.layout.fragment_qr_payment) {
         binding.account.text = getString(R.string.rc_payment_account, info.accountNumber)
         binding.amount.text = getString(R.string.rc_payment_amount, CurrencyUtils.formatVND(info.amount))
         binding.reference.text = getString(R.string.rc_payment_content, info.transferContent)
-        if (binding.etTransferNote.text.isNullOrBlank()) {
-            binding.etTransferNote.setText(info.transferContent)
+        if (binding.proof.etTransferNote.text.isNullOrBlank()) {
+            binding.proof.etTransferNote.setText(info.transferContent)
         }
         binding.copyAccount.setOnClickListener { copy(R.string.rc_payment_copy_account, info.accountNumber) }
         binding.copyReference.setOnClickListener { copy(R.string.rc_payment_copy_content, info.transferContent) }
