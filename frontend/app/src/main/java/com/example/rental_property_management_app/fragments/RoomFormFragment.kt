@@ -334,10 +334,7 @@ class RoomFormFragment : Fragment() {
         photos.existing(ROOM, room.imageUrl)
         binding.etDescription.setText(room.description.orEmpty())
 
-        val statusPosition = RoomStatus.values().indexOf(room.status)
-        if (statusPosition >= 0) {
-            binding.spinnerStatus.setSelection(statusPosition)
-        }
+        setupStatusSpinner(room.status)
     }
 
     private fun validateForm(): Boolean {
@@ -480,7 +477,7 @@ class RoomFormFragment : Fragment() {
             amenities = binding.etAmenities.text.toString().trim().ifEmpty { null },
             description = binding.etDescription.text.toString().trim().ifEmpty { null },
             imageUrl = null,
-            status = RoomStatus.values()[binding.spinnerStatus.selectedItemPosition],
+            status = displayedStatuses[binding.spinnerStatus.selectedItemPosition],
             electricityPrice = optionalMoney(binding.etElectricityPrice.text?.toString()),
             waterPrice = optionalMoney(binding.etWaterPrice.text?.toString()),
             internetFee = optionalMoney(binding.etInternetFee.text?.toString()),
