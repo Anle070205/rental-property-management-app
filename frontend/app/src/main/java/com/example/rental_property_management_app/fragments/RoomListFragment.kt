@@ -142,8 +142,7 @@ class RoomListFragment : Fragment() {
             val matchStatus = selectedStatusFilter == null || room.status == selectedStatusFilter
             val matchKeyword = kw.isEmpty() ||
                 room.roomCode.lowercase().contains(kw) ||
-                room.propertyName.lowercase().contains(kw) ||
-                (room.currentTenant?.lowercase()?.contains(kw) == true)
+                    room.status.getDisplayName().lowercase().contains(kw)
             matchStatus && matchKeyword
         }
         if (filtered.isEmpty()) {

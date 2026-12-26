@@ -1,11 +1,15 @@
 package com.example.rental_property_management_app.utils
 
+import com.example.rental_property_management_app.BuildConfig
+
 object Constants {
     
     // API Configuration
 
     const val BASE_URL = "http://10.0.2.2:8080/" // Android emulator host loopback
-    const val DEVICE_BASE_URL = "http://10.180.26.155:8080/" // Current PC address over USB tethering; update if DHCP changes it
+    // Debug builds prefer the PC's USB tethering IP. Set the fallback for Wi-Fi or release builds.
+    private const val FALLBACK_DEVICE_HOST = "10.180.26.208"
+    val DEVICE_BASE_URL = "http://${BuildConfig.USB_TETHER_HOST.ifBlank { FALLBACK_DEVICE_HOST }}:8080/"
     const val API_PREFIX = "api/"
     const val USE_MOCK_TENANT_DATA = false
     
