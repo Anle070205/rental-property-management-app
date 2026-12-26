@@ -43,7 +43,12 @@ class RoomFormFragment : Fragment() {
     private var hasUserPickedProperty = false
     private var isEditMode = false
     private var isSyncingChips = false
-
+    private val editableStatuses = listOf(
+        RoomStatus.VACANT,
+        RoomStatus.OCCUPIED,
+        RoomStatus.MAINTENANCE
+    )
+    private var displayedStatuses = editableStatuses
     private val quickAmenities = listOf(
         "Điều hòa",
         "Bình nóng lạnh",
@@ -108,20 +113,34 @@ class RoomFormFragment : Fragment() {
         }
     }
 
-    private fun setupStatusSpinner() {
-        val statuses = RoomStatus.values().map { status ->
+    private fun setupStatusSpinner(currentStatus: RoomStatus? = null) {
+        displayedStatuses = if (currentStatus != null && currentStatus !in editableStatuses) {
+            editableStatuses + currentStatus
+        } else {
+            editableStatuses
+        }
+
+        val labels = displayedStatuses.map { status ->
             when (status) {
                 RoomStatus.VACANT -> getString(R.string.status_vacant)
                 RoomStatus.OCCUPIED -> getString(R.string.status_occupied)
+                RoomStatus.MAINTENANCE -> getString(R.string.status_maintenance)
                 RoomStatus.EXPIRING_SOON -> getString(R.string.status_expiring_soon)
                 RoomStatus.NEEDS_ATTENTION -> getString(R.string.status_needs_attention)
-                RoomStatus.MAINTENANCE -> getString(R.string.status_maintenance)
             }
         }
 
-        val adapter = ArrayAdapter(requireContext(), android.R.layout.simple_spinner_item, statuses)
+        val adapter = ArrayAdapter(
+            requireContext(),
+            android.R.layout.simple_spinner_item,
+            labels
+        )
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
         binding.spinnerStatus.adapter = adapter
+
+        if (currentStatus != null) {
+            binding.spinnerStatus.setSelection(displayedStatuses.indexOf(currentStatus))
+        }
     }
 
     private fun setupAmenityChips() {
