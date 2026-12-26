@@ -1,8 +1,35 @@
+import java.net.Inet4Address
+import java.net.NetworkInterface
+import java.net.SocketException
+import org.gradle.api.provider.ValueSource
+import org.gradle.api.provider.ValueSourceParameters
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android") version "2.2.10"
     id("androidx.navigation.safeargs.kotlin") version "2.7.5"
 }
+
+// Recheck the PC's USB tethering address on every build, including configuration-cache hits.
+abstract class UsbTetherHost : ValueSource<String, ValueSourceParameters.None> {
+    override fun obtain(): String? {
+        try {
+            val interfaces = NetworkInterface.getNetworkInterfaces()?.asSequence() ?: return null
+            return interfaces.filter { adapter ->
+                val name = adapter.displayName.orEmpty()
+                adapter.isUp && (name.contains("Remote NDIS", ignoreCase = true) ||
+                    name.contains("RNDIS", ignoreCase = true))
+            }.flatMap { it.inetAddresses.asSequence() }
+                .filterIsInstance<Inet4Address>()
+                .filter { it.isSiteLocalAddress }
+                .singleOrNull()?.hostAddress
+        } catch (_: SocketException) {
+            return null
+        }
+    }
+}
+
+val usbTetherHost = providers.of(UsbTetherHost::class) {}
 
 android {
     namespace = "com.example.rental_property_management_app"
@@ -16,9 +43,14 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        buildConfigField("String", "USB_TETHER_HOST", "\"\"")
     }
 
     buildTypes {
+        debug {
+            val host = usbTetherHost.orNull.orEmpty()
+            buildConfigField("String", "USB_TETHER_HOST", "\"$host\"")
+        }
         release {
             isMinifyEnabled = false
             proguardFiles(

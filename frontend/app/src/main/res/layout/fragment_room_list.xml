@@ -36,7 +36,7 @@
                 android:id="@+id/etSearch"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="Tìm mã phòng, nhà trọ hoặc người thuê"
+                android:hint="Tìm phòng theo mã phòng hoặc trạng thái phòng"
                 android:imeOptions="actionSearch"
                 android:inputType="text"
                 android:maxLines="1" />
